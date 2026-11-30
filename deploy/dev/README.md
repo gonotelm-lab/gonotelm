@@ -165,5 +165,6 @@ app 侧的 `.env` 也要跟着改（或用同一批变量启动 app）。
   root 跑；etcd 仍按 `GONOTELM_DEV_ETCD_USER` 的属主运行，它没有 shell，chown 由 alpine 的 etcd-init 完成。
   kafka 的 EXTERNAL 监听保持 SASL_PLAINTEXT/PLAIN，凭据取 `GONOTELM_KAFKA_USERNAME` / `GONOTELM_KAFKA_PASSWORD`。
 * 不含 opensandbox：它是宿主机进程（`opensandbox-server`，配置见 `etc/worker.toml.tpl` 的
-  `[sandbox.opensandbox]`），需要 docker socket 和宿主路径挂载，不属于常驻中间件。
+  `[sandbox.opensandbox]`），需要 docker socket 和宿主路径挂载，不属于常驻中间件。说明见
+  根目录 `README-zh.md` 的“沙箱（幻灯片 / 视频概览）”一节。
 * `imgproxy` / `s1-gate` / `elasticsearch` / `mysql` 项目里没有引用，没有放进来。

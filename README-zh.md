@@ -123,6 +123,21 @@ pnpm dev               # Vite 开发服务器监听 :5173，并将 /api 代理�
 
 `run-*` 系列命令会自动读取 `.env`，如果 shell 里导出过同名变量，以 shell 的值为准。中间件的端口会映射到宿主机，必须与 `.env` 中 `GONOTELM_*` 配置的地址保持一致。端口清单、数据卷复用方式，以及如何与本地已有的环境并行运行，见 [deploy/dev/README.md](deploy/dev/README.md)。
 
+### 沙箱（幻灯片 / 视频概览）
+
+幻灯片和视频概览要用 OpenSandbox 容器跑代码。沙箱服务是宿主机进程，不在 `make dev-up` 里，依赖 Docker、Python 3.10+ 和 `uv`，安装和启动见 [opensandbox-group/OpenSandbox](https://github.com/opensandbox-group/OpenSandbox)。不装也能用其他功能，只是这两种产物会失败。
+
+配置在 `~/.sandbox.toml`，以下三项要和 `.env` 对上：
+
+```toml
+[server]
+host = "127.0.0.1"
+port = 23080        # 对应 GONOTELM_SANDBOX_ENDPOINT
+api_key = "123456"  # 对应 GONOTELM_SANDBOX_API_KEY
+```
+
+`GONOTELM_SANDBOX_IMAGE` 按架构设置：amd64 用 `ghcr.io/gonotelm-lab/opensandbox-amd64:v0.0.1`，arm64 用 `...-arm64:v0.0.1`；也可以指向用 `assets/dockerfiles/opensandbox/build.sh` 构建的本地镜像。
+
 ## OAuth 与集成配置
 
 邮箱 + 密码登录不需要额外配置。三方登录则要先配好凭证，登录入口才会出现。

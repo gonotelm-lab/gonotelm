@@ -130,6 +130,26 @@ Middleware ports are published on the host and must match the `GONOTELM_*` addre
 see [deploy/dev/README.md](deploy/dev/README.md) for the full port table, data-volume reuse, and how to
 run alongside an existing local stack.
 
+### Sandbox (Slides and Video Overview)
+
+Slides and Video Overview run code in an OpenSandbox container. The sandbox server is a host process, not
+part of `make dev-up`; it needs Docker, Python 3.10+, and `uv`. Install and start it following
+[opensandbox-group/OpenSandbox](https://github.com/opensandbox-group/OpenSandbox). Without it the other
+features still work; only those two artifact kinds fail.
+
+Configuration lives in `~/.sandbox.toml`. These values must match `.env`:
+
+```toml
+[server]
+host = "127.0.0.1"
+port = 23080        # GONOTELM_SANDBOX_ENDPOINT
+api_key = "123456"  # GONOTELM_SANDBOX_API_KEY
+```
+
+Also set `GONOTELM_SANDBOX_IMAGE` for your architecture: `ghcr.io/gonotelm-lab/opensandbox-amd64:v0.0.1`
+on amd64, `...-arm64:v0.0.1` on arm64, or a local image built with
+`assets/dockerfiles/opensandbox/build.sh`.
+
 ## OAuth and integration setup
 
 Email + password sign-in works without extra configuration. Third-party login providers only show up once

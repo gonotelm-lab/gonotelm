@@ -29,9 +29,10 @@ func TestToProtoStudioTask(t *testing.T) {
 		WorkerID:          42,
 	}
 
-	got := ToProtoStudioTask(info)
+	got := ToProtoStudioTask("artifact-id", info)
 
-	assert.Equal(t, "flow-id", got.GetId())
+	assert.Equal(t, "artifact-id", got.GetId())
+	assert.Equal(t, "flow-id", got.GetFlowTaskId())
 	assert.Equal(t, "notelm", got.GetNamespace())
 	assert.Equal(t, "artifact.report", got.GetTaskType())
 	assert.Equal(t, []byte("payload"), got.GetPayload())
@@ -48,7 +49,7 @@ func TestToProtoStudioTask(t *testing.T) {
 }
 
 func TestToProtoStudioTask_Nil(t *testing.T) {
-	assert.Nil(t, ToProtoStudioTask(nil))
+	assert.Nil(t, ToProtoStudioTask("artifact-id", nil))
 }
 
 func TestToProtoStudioTaskState(t *testing.T) {

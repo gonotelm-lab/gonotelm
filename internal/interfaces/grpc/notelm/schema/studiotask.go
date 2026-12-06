@@ -10,13 +10,14 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-func ToProtoStudioTask(info *flow.TaskInfo) *studiotaskv1.StudioTask {
+func ToProtoStudioTask(artifactId string, info *flow.TaskInfo) *studiotaskv1.StudioTask {
 	if info == nil {
 		return nil
 	}
 
 	return &studiotaskv1.StudioTask{
-		Id:                info.ID,
+		Id:                artifactId,
+		FlowTaskId:        info.ID,
 		Namespace:         info.Namespace,
 		TaskType:          info.TaskType,
 		Payload:           info.Payload,

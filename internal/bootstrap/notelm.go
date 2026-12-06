@@ -306,10 +306,11 @@ func NewNotelm(rootCtx context.Context, cfg *conf.NotelmConfig) (_ *Notelm, outE
 
 	// ── 10. gRPC Server ──
 	grpcServer, err := notelmrpc.NewServer(cfg.Grpc, notelmrpc.Deps{
-		UserService: userService,
-		UserRepo:    userRepo,
-		ObjectStore: infra.ObjectStore,
-		FlowClient:  flowTaskClient,
+		UserService:  userService,
+		UserRepo:     userRepo,
+		ObjectStore:  infra.ObjectStore,
+		ArtifactRepo: artifactRepo,
+		FlowClient:   flowTaskClient,
 	})
 	if err != nil {
 		return nil, err

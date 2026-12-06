@@ -8,6 +8,7 @@ import (
 
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
 	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
+	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
 	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
 	identityservice "github.com/gonotelm-lab/gonotelm/internal/domain/identity/service"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
@@ -28,10 +29,11 @@ type Server struct {
 }
 
 type Deps struct {
-	UserService *identityservice.UserService
-	UserRepo    identrepo.UserRepository
-	ObjectStore adapter.ObjectPublicURLer
-	FlowClient  flow.TaskClient
+	UserService  *identityservice.UserService
+	UserRepo     identrepo.UserRepository
+	ObjectStore  adapter.ObjectPublicURLer
+	ArtifactRepo artifactrepo.Repository
+	FlowClient   flow.TaskClient
 }
 
 func NewServer(cfg conf.GrpcConfig, deps Deps) (*Server, error) {
@@ -51,7 +53,8 @@ func NewServer(cfg conf.GrpcConfig, deps Deps) (*Server, error) {
 	}))
 
 	studiotaskv1.RegisterStudioTaskServiceServer(gs, devstudiotask.NewServer(devstudiotask.Deps{
-		FlowClient: deps.FlowClient,
+		ArtifactRepo: deps.ArtifactRepo,
+		FlowClient:   deps.FlowClient,
 	}))
 
 	return &Server{

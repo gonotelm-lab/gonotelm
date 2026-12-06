@@ -4,6 +4,7 @@ import (
 	"context"
 
 	artifactapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/artifact"
+	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
 	"github.com/gonotelm-lab/gonotelm/internal/interfaces/grpc/notelm/schema"
 
@@ -11,7 +12,8 @@ import (
 )
 
 type Deps struct {
-	FlowClient flow.TaskClient
+	ArtifactRepo artifactrepo.Repository
+	FlowClient   flow.TaskClient
 }
 
 type Server struct {
@@ -23,8 +25,8 @@ type Server struct {
 
 func NewServer(deps Deps) *Server {
 	return &Server{
-		getStudioTask:    artifactapp.NewGetStudioTaskHandler(deps.FlowClient),
-		cancelStudioTask: artifactapp.NewCancelStudioTaskHandler(deps.FlowClient),
+		getStudioTask:    artifactapp.NewGetStudioTaskHandler(deps.ArtifactRepo, deps.FlowClient),
+		cancelStudioTask: artifactapp.NewCancelStudioTaskHandler(deps.ArtifactRepo, deps.FlowClient),
 	}
 }
 
@@ -32,12 +34,14 @@ func (s *Server) GetStudioTask(
 	ctx context.Context,
 	req *studiotaskv1.GetStudioTaskRequest,
 ) (*studiotaskv1.GetStudioTaskResponse, error) {
-	info, err := s.getStudioTask.Handle(ctx, req.GetId())
+	view, err := s.getStudioTask.Handle(ctx, req.GetId())
 	if err != nil {
 		return nil, err
 	}
 
-	return &studiotaskv1.GetStudioTaskResponse{Task: schema.ToProtoStudioTask(info)}, nil
+	return &studiotaskv1.GetStudioTaskResponse{
+		Task: schema.ToProtoStudioTask(view.ArtifactId, view.Task),
+	}, nil
 }
 
 func (s *Server) CancelStudioTask(

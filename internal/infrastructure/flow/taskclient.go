@@ -2,6 +2,7 @@ package flow
 
 import (
 	"context"
+	"time"
 
 	flowtask "github.com/gonotelm-lab/flow/client/task/v2"
 )
@@ -20,12 +21,20 @@ const (
 )
 
 type TaskInfo struct {
-	ID        string
-	State     TaskState
-	Result    []byte
-	Error     []byte
-	MaxRetry  int
-	AttemptNo int
+	ID                string
+	Namespace         string
+	TaskType          string
+	Payload           []byte
+	State             TaskState
+	Result            []byte
+	Error             []byte
+	CreateTime        time.Time
+	UpdateTime        time.Time
+	NextRunTime       time.Time
+	LastHeartbeatTime time.Time
+	MaxRetry          int
+	AttemptNo         int
+	WorkerID          int64
 }
 
 type TaskClient interface {
@@ -67,7 +76,29 @@ func (t *TaskClientImpl) Get(ctx context.Context, flowTaskId string) (*TaskInfo,
 	if err != nil {
 		return nil, err
 	}
-	return &TaskInfo{ID: tk.ID, State: tk.State, Result: tk.Result, Error: tk.Error, MaxRetry: int(tk.MaxRetry), AttemptNo: int(tk.AttemptNo)}, nil
+	return taskInfoFromTask(tk), nil
+}
+
+func taskInfoFromTask(tk *flowtask.Task) *TaskInfo {
+	if tk == nil {
+		return nil
+	}
+	return &TaskInfo{
+		ID:                tk.ID,
+		Namespace:         tk.Namespace,
+		TaskType:          tk.TaskType,
+		Payload:           tk.Payload,
+		State:             tk.State,
+		Result:            tk.Result,
+		Error:             tk.Error,
+		CreateTime:        tk.CreateTime,
+		UpdateTime:        tk.UpdateTime,
+		NextRunTime:       tk.NextRunTime,
+		LastHeartbeatTime: tk.LastHeartbeatTime,
+		MaxRetry:          int(tk.MaxRetry),
+		AttemptNo:         int(tk.AttemptNo),
+		WorkerID:          tk.WorkerID,
+	}
 }
 
 func (t *TaskClientImpl) Cancel(ctx context.Context, flowTaskId string) error {

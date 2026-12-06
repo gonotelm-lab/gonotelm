@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"sync"
 
+	artifactapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/artifact"
 	artifactsyncer "github.com/gonotelm-lab/gonotelm/internal/application/notelm/artifact/syncer"
 	chatsuggest "github.com/gonotelm-lab/gonotelm/internal/application/notelm/chat/suggestion"
 	userapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/identity/user"
@@ -308,9 +309,11 @@ func NewNotelm(rootCtx context.Context, cfg *conf.NotelmConfig) (_ *Notelm, outE
 	// ── 10. gRPC Server ──
 	getUserHandler := userapp.NewGetUserHandler(userService, infra.ObjectStore)
 	setUserStatusHandler := userapp.NewSetUserStatusHandler(userService, userRepo, infra.ObjectStore)
+	getFlowTaskHandler := artifactapp.NewGetFlowTaskHandler(flowTaskClient)
 	grpcServer, err := notelmrpc.NewServer(cfg.Grpc, notelmrpc.Deps{
 		GetUser:       getUserHandler,
 		SetUserStatus: setUserStatusHandler,
+		GetFlowTask:   getFlowTaskHandler,
 	})
 	if err != nil {
 		return nil, err

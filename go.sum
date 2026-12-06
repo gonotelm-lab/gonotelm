@@ -303,6 +303,8 @@ github.com/golang/snappy v1.0.0/go.mod h1:/XxbfmMg8lxefKM7IXC3fBNl/7bRcc72aCRzEW
 github.com/gomodule/redigo v1.7.1-0.20190724094224-574c33c3df38/go.mod h1:B4C85qUVwatsJoIUNIfCRsp7qO0iAmpGFZ4EELWSbC4=
 github.com/gomodule/redigo v1.9.3 h1:dNPSXeXv6HCq2jdyWfjgmhBdqnR6PRO3m/G05nvpPC8=
 github.com/gomodule/redigo v1.9.3/go.mod h1:KsU3hiK/Ay8U42qpaJk+kuNa3C+spxapWpM+ywhcgtw=
+github.com/gonotelm-lab/apis-go-client v0.0.0-20261206032702-ba2eba4d3c69 h1:qipkIimhcwF+/J7mE8BavA8E9Ng+jdzdgVE8SrkZF6Y=
+github.com/gonotelm-lab/apis-go-client v0.0.0-20261206032702-ba2eba4d3c69/go.mod h1:EcS3XBeeyUvP6pvPo5EJsc3mtqK+YitFdql6edo9dU8=
 github.com/gonotelm-lab/apis-go-client v0.0.2 h1:nu64NWGi6fimot/hXCxdqzGunRYZ9TRvBMb1Kx0yrtU=
 github.com/gonotelm-lab/apis-go-client v0.0.2/go.mod h1:EcS3XBeeyUvP6pvPo5EJsc3mtqK+YitFdql6edo9dU8=
 github.com/gonotelm-lab/flow/api v0.4.0-beta.2 h1:B9kiKJZj1Xjfnq9Hd54z4C7kviX886gi1nJ5doY1S/o=

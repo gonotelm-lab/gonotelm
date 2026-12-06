@@ -6,12 +6,15 @@ import (
 	"log/slog"
 	"net"
 
+	artifactapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/artifact"
 	userapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/identity/user"
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
 	devident "github.com/gonotelm-lab/gonotelm/internal/interfaces/grpc/notelm/dev/identity"
+	devstudiotask "github.com/gonotelm-lab/gonotelm/internal/interfaces/grpc/notelm/dev/studiotask"
 	grpcmw "github.com/gonotelm-lab/gonotelm/pkg/grpc/middleware"
 
 	identityv1 "github.com/gonotelm-lab/apis-go-client/apps/notelm/dev/identity/v1"
+	studiotaskv1 "github.com/gonotelm-lab/apis-go-client/apps/notelm/dev/studiotask/v1"
 
 	"google.golang.org/grpc"
 )
@@ -25,6 +28,7 @@ type Server struct {
 type Deps struct {
 	GetUser       *userapp.GetUserHandler
 	SetUserStatus *userapp.SetUserStatusHandler
+	GetFlowTask   *artifactapp.GetFlowTaskHandler
 }
 
 func NewServer(cfg conf.GrpcConfig, deps Deps) (*Server, error) {
@@ -40,6 +44,10 @@ func NewServer(cfg conf.GrpcConfig, deps Deps) (*Server, error) {
 	identityv1.RegisterIdentityServiceServer(gs, devident.NewServer(devident.Deps{
 		GetUser:       deps.GetUser,
 		SetUserStatus: deps.SetUserStatus,
+	}))
+
+	studiotaskv1.RegisterStudioTaskServiceServer(gs, devstudiotask.NewServer(devstudiotask.Deps{
+		GetFlowTask: deps.GetFlowTask,
 	}))
 
 	return &Server{

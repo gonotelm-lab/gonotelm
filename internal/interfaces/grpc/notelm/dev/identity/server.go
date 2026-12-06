@@ -19,7 +19,6 @@ type Server struct {
 	setUserStatus *userapp.SetUserStatusHandler
 }
 
-// Deps 账号接口所需依赖，由外层 notelm.Deps 裁剪后传入。
 type Deps struct {
 	UserService *identityservice.UserService
 	UserRepo    identrepo.UserRepository

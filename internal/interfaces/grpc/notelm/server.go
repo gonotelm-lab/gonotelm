@@ -27,7 +27,6 @@ type Server struct {
 	lis    net.Listener
 }
 
-// Deps 是 gRPC 层唯一的注入面：deps 里的字段按功能域裁剪后传给各子包。
 type Deps struct {
 	UserService *identityservice.UserService
 	UserRepo    identrepo.UserRepository

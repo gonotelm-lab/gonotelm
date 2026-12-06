@@ -10,7 +10,6 @@ import (
 	studiotaskv1 "github.com/gonotelm-lab/apis-go-client/apps/notelm/dev/studiotask/v1"
 )
 
-// Deps Studio 任务接口所需依赖，由外层 notelm.Deps 裁剪后传入。
 type Deps struct {
 	FlowClient flow.TaskClient
 }

@@ -8,8 +8,6 @@ import (
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
-// GetStudioTaskHandler 按 artifact id 查询 Studio 产物生成任务，供管理面排查。
-// 先按 artifact id 找到 artifact，再用它的 flow task id 查询 flow。
 type GetStudioTaskHandler struct {
 	artifactRepo artifactrepo.Repository
 	flow         flow.TaskClient

@@ -8,8 +8,6 @@ import (
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
-// CancelStudioTaskHandler 按 artifact id 取消 Studio 产物生成任务，供管理面干预。
-// 先按 artifact id 找到 artifact，再用它的 flow task id 取消 flow 任务。
 type CancelStudioTaskHandler struct {
 	artifactRepo artifactrepo.Repository
 	flow         flow.TaskClient

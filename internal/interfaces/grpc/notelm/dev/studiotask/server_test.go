@@ -13,7 +13,8 @@ import (
 )
 
 type fakeFlowClient struct {
-	getFn func(ctx context.Context, studioTaskID string) (*flow.TaskInfo, error)
+	getFn    func(ctx context.Context, studioTaskID string) (*flow.TaskInfo, error)
+	cancelFn func(ctx context.Context, studioTaskID string) error
 }
 
 func (f *fakeFlowClient) Submit(context.Context, string, []byte) (string, error) {
@@ -24,14 +25,18 @@ func (f *fakeFlowClient) Get(ctx context.Context, studioTaskID string) (*flow.Ta
 	return f.getFn(ctx, studioTaskID)
 }
 
-func (f *fakeFlowClient) Cancel(context.Context, string) error {
-	panic("not used")
+func (f *fakeFlowClient) Cancel(ctx context.Context, studioTaskID string) error {
+	return f.cancelFn(ctx, studioTaskID)
 }
 
 func (f *fakeFlowClient) Close() error { return nil }
 
 func newTestServer(getFn func(ctx context.Context, studioTaskID string) (*flow.TaskInfo, error)) *Server {
 	return NewServer(Deps{GetStudioTask: artifactapp.NewGetStudioTaskHandler(&fakeFlowClient{getFn: getFn})})
+}
+
+func newCancelTestServer(cancelFn func(ctx context.Context, studioTaskID string) error) *Server {
+	return NewServer(Deps{CancelStudioTask: artifactapp.NewCancelStudioTaskHandler(&fakeFlowClient{cancelFn: cancelFn})})
 }
 
 func TestGetStudioTask(t *testing.T) {
@@ -58,6 +63,33 @@ func TestGetStudioTask_Error(t *testing.T) {
 	})
 
 	resp, err := s.GetStudioTask(context.Background(), &studiotaskv1.GetStudioTaskRequest{Id: "missing"})
+
+	assert.Nil(t, resp)
+	assert.ErrorIs(t, err, wantErr)
+}
+
+func TestCancelStudioTask(t *testing.T) {
+	var gotID string
+
+	s := newCancelTestServer(func(_ context.Context, studioTaskID string) error {
+		gotID = studioTaskID
+		return nil
+	})
+
+	resp, err := s.CancelStudioTask(context.Background(), &studiotaskv1.CancelStudioTaskRequest{Id: "flow-id"})
+
+	assert.NoError(t, err)
+	assert.Equal(t, "flow-id", gotID)
+	assert.NotNil(t, resp)
+}
+
+func TestCancelStudioTask_Error(t *testing.T) {
+	wantErr := errors.ErrNoRecord.Msg("studio task not found")
+	s := newCancelTestServer(func(context.Context, string) error {
+		return wantErr
+	})
+
+	resp, err := s.CancelStudioTask(context.Background(), &studiotaskv1.CancelStudioTaskRequest{Id: "missing"})
 
 	assert.Nil(t, resp)
 	assert.ErrorIs(t, err, wantErr)

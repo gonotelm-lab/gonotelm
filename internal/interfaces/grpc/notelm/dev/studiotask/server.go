@@ -10,17 +10,22 @@ import (
 )
 
 type Deps struct {
-	GetStudioTask *artifactapp.GetStudioTaskHandler
+	GetStudioTask    *artifactapp.GetStudioTaskHandler
+	CancelStudioTask *artifactapp.CancelStudioTaskHandler
 }
 
 type Server struct {
 	studiotaskv1.UnimplementedStudioTaskServiceServer
 
-	getStudioTask *artifactapp.GetStudioTaskHandler
+	getStudioTask    *artifactapp.GetStudioTaskHandler
+	cancelStudioTask *artifactapp.CancelStudioTaskHandler
 }
 
 func NewServer(deps Deps) *Server {
-	return &Server{getStudioTask: deps.GetStudioTask}
+	return &Server{
+		getStudioTask:    deps.GetStudioTask,
+		cancelStudioTask: deps.CancelStudioTask,
+	}
 }
 
 func (s *Server) GetStudioTask(
@@ -33,4 +38,15 @@ func (s *Server) GetStudioTask(
 	}
 
 	return &studiotaskv1.GetStudioTaskResponse{Task: schema.ToProtoStudioTask(info)}, nil
+}
+
+func (s *Server) CancelStudioTask(
+	ctx context.Context,
+	req *studiotaskv1.CancelStudioTaskRequest,
+) (*studiotaskv1.CancelStudioTaskResponse, error) {
+	if err := s.cancelStudioTask.Handle(ctx, req.GetId()); err != nil {
+		return nil, err
+	}
+
+	return &studiotaskv1.CancelStudioTaskResponse{}, nil
 }

@@ -10,7 +10,8 @@ import (
 )
 
 type fakeFlowClient struct {
-	getFn func(ctx context.Context, id string) (*flow.TaskInfo, error)
+	getFn    func(ctx context.Context, id string) (*flow.TaskInfo, error)
+	cancelFn func(ctx context.Context, id string) error
 }
 
 func (f *fakeFlowClient) Submit(
@@ -23,8 +24,8 @@ func (f *fakeFlowClient) Get(ctx context.Context, id string) (*flow.TaskInfo, er
 	return f.getFn(ctx, id)
 }
 
-func (f *fakeFlowClient) Cancel(context.Context, string) error {
-	panic("not used")
+func (f *fakeFlowClient) Cancel(ctx context.Context, id string) error {
+	return f.cancelFn(ctx, id)
 }
 
 func (f *fakeFlowClient) Close() error { return nil }

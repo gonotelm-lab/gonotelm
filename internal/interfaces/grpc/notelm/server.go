@@ -26,9 +26,10 @@ type Server struct {
 }
 
 type Deps struct {
-	GetUser       *userapp.GetUserHandler
-	SetUserStatus *userapp.SetUserStatusHandler
-	GetStudioTask *artifactapp.GetStudioTaskHandler
+	GetUser          *userapp.GetUserHandler
+	SetUserStatus    *userapp.SetUserStatusHandler
+	GetStudioTask    *artifactapp.GetStudioTaskHandler
+	CancelStudioTask *artifactapp.CancelStudioTaskHandler
 }
 
 func NewServer(cfg conf.GrpcConfig, deps Deps) (*Server, error) {
@@ -47,7 +48,8 @@ func NewServer(cfg conf.GrpcConfig, deps Deps) (*Server, error) {
 	}))
 
 	studiotaskv1.RegisterStudioTaskServiceServer(gs, devstudiotask.NewServer(devstudiotask.Deps{
-		GetStudioTask: deps.GetStudioTask,
+		GetStudioTask:    deps.GetStudioTask,
+		CancelStudioTask: deps.CancelStudioTask,
 	}))
 
 	return &Server{

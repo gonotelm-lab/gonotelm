@@ -307,6 +307,8 @@ github.com/gonotelm-lab/apis-go-client v0.0.0-20261206032702-ba2eba4d3c69 h1:qip
 github.com/gonotelm-lab/apis-go-client v0.0.0-20261206032702-ba2eba4d3c69/go.mod h1:EcS3XBeeyUvP6pvPo5EJsc3mtqK+YitFdql6edo9dU8=
 github.com/gonotelm-lab/apis-go-client v0.0.0-20261206033148-35532d62bd43 h1:0gGUqMwm8VUta8vmrj8b54dAvHP9wJG7+aFIZCLXREI=
 github.com/gonotelm-lab/apis-go-client v0.0.0-20261206033148-35532d62bd43/go.mod h1:EcS3XBeeyUvP6pvPo5EJsc3mtqK+YitFdql6edo9dU8=
+github.com/gonotelm-lab/apis-go-client v0.0.0-20261206065343-a59c9cb8b023 h1:xmwn7Kk1fdMMjJK19BshX6F1Rt2fPBwkkxr4ygaXDAs=
+github.com/gonotelm-lab/apis-go-client v0.0.0-20261206065343-a59c9cb8b023/go.mod h1:EcS3XBeeyUvP6pvPo5EJsc3mtqK+YitFdql6edo9dU8=
 github.com/gonotelm-lab/apis-go-client v0.0.2 h1:nu64NWGi6fimot/hXCxdqzGunRYZ9TRvBMb1Kx0yrtU=
 github.com/gonotelm-lab/apis-go-client v0.0.2/go.mod h1:EcS3XBeeyUvP6pvPo5EJsc3mtqK+YitFdql6edo9dU8=
 github.com/gonotelm-lab/flow/api v0.4.0-beta.2 h1:B9kiKJZj1Xjfnq9Hd54z4C7kviX886gi1nJ5doY1S/o=

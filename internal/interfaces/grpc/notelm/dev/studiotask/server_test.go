@@ -4,7 +4,6 @@ import (
 	"context"
 	"testing"
 
-	artifactapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/artifact"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	"github.com/stretchr/testify/assert"
@@ -32,11 +31,11 @@ func (f *fakeFlowClient) Cancel(ctx context.Context, studioTaskID string) error 
 func (f *fakeFlowClient) Close() error { return nil }
 
 func newTestServer(getFn func(ctx context.Context, studioTaskID string) (*flow.TaskInfo, error)) *Server {
-	return NewServer(Deps{GetStudioTask: artifactapp.NewGetStudioTaskHandler(&fakeFlowClient{getFn: getFn})})
+	return NewServer(Deps{FlowClient: &fakeFlowClient{getFn: getFn}})
 }
 
 func newCancelTestServer(cancelFn func(ctx context.Context, studioTaskID string) error) *Server {
-	return NewServer(Deps{CancelStudioTask: artifactapp.NewCancelStudioTaskHandler(&fakeFlowClient{cancelFn: cancelFn})})
+	return NewServer(Deps{FlowClient: &fakeFlowClient{cancelFn: cancelFn}})
 }
 
 func TestGetStudioTask(t *testing.T) {

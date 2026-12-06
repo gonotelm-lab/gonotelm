@@ -7,10 +7,8 @@ import (
 	"log/slog"
 	"sync"
 
-	artifactapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/artifact"
 	artifactsyncer "github.com/gonotelm-lab/gonotelm/internal/application/notelm/artifact/syncer"
 	chatsuggest "github.com/gonotelm-lab/gonotelm/internal/application/notelm/chat/suggestion"
-	userapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/identity/user"
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/cleanup"
 	bootshared "github.com/gonotelm-lab/gonotelm/internal/bootstrap/shared"
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
@@ -307,15 +305,11 @@ func NewNotelm(rootCtx context.Context, cfg *conf.NotelmConfig) (_ *Notelm, outE
 	)
 
 	// ── 10. gRPC Server ──
-	getUserHandler := userapp.NewGetUserHandler(userService, infra.ObjectStore)
-	setUserStatusHandler := userapp.NewSetUserStatusHandler(userService, userRepo, infra.ObjectStore)
-	getStudioTaskHandler := artifactapp.NewGetStudioTaskHandler(flowTaskClient)
-	cancelStudioTaskHandler := artifactapp.NewCancelStudioTaskHandler(flowTaskClient)
 	grpcServer, err := notelmrpc.NewServer(cfg.Grpc, notelmrpc.Deps{
-		GetUser:          getUserHandler,
-		SetUserStatus:    setUserStatusHandler,
-		GetStudioTask:    getStudioTaskHandler,
-		CancelStudioTask: cancelStudioTaskHandler,
+		UserService: userService,
+		UserRepo:    userRepo,
+		ObjectStore: infra.ObjectStore,
+		FlowClient:  flowTaskClient,
 	})
 	if err != nil {
 		return nil, err

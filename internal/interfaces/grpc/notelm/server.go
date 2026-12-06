@@ -6,9 +6,11 @@ import (
 	"log/slog"
 	"net"
 
-	artifactapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/artifact"
-	userapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/identity/user"
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
+	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
+	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
+	identityservice "github.com/gonotelm-lab/gonotelm/internal/domain/identity/service"
+	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
 	devident "github.com/gonotelm-lab/gonotelm/internal/interfaces/grpc/notelm/dev/identity"
 	devstudiotask "github.com/gonotelm-lab/gonotelm/internal/interfaces/grpc/notelm/dev/studiotask"
 	grpcmw "github.com/gonotelm-lab/gonotelm/pkg/grpc/middleware"
@@ -25,11 +27,12 @@ type Server struct {
 	lis    net.Listener
 }
 
+// Deps 是 gRPC 层唯一的注入面：deps 里的字段按功能域裁剪后传给各子包。
 type Deps struct {
-	GetUser          *userapp.GetUserHandler
-	SetUserStatus    *userapp.SetUserStatusHandler
-	GetStudioTask    *artifactapp.GetStudioTaskHandler
-	CancelStudioTask *artifactapp.CancelStudioTaskHandler
+	UserService *identityservice.UserService
+	UserRepo    identrepo.UserRepository
+	ObjectStore adapter.ObjectPublicURLer
+	FlowClient  flow.TaskClient
 }
 
 func NewServer(cfg conf.GrpcConfig, deps Deps) (*Server, error) {
@@ -43,13 +46,13 @@ func NewServer(cfg conf.GrpcConfig, deps Deps) (*Server, error) {
 	)
 
 	identityv1.RegisterIdentityServiceServer(gs, devident.NewServer(devident.Deps{
-		GetUser:       deps.GetUser,
-		SetUserStatus: deps.SetUserStatus,
+		UserService: deps.UserService,
+		UserRepo:    deps.UserRepo,
+		ObjectStore: deps.ObjectStore,
 	}))
 
 	studiotaskv1.RegisterStudioTaskServiceServer(gs, devstudiotask.NewServer(devstudiotask.Deps{
-		GetStudioTask:    deps.GetStudioTask,
-		CancelStudioTask: deps.CancelStudioTask,
+		FlowClient: deps.FlowClient,
 	}))
 
 	return &Server{

@@ -4,14 +4,15 @@ import (
 	"context"
 
 	artifactapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/artifact"
+	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
 	"github.com/gonotelm-lab/gonotelm/internal/interfaces/grpc/notelm/schema"
 
 	studiotaskv1 "github.com/gonotelm-lab/apis-go-client/apps/notelm/dev/studiotask/v1"
 )
 
+// Deps Studio 任务接口所需依赖，由外层 notelm.Deps 裁剪后传入。
 type Deps struct {
-	GetStudioTask    *artifactapp.GetStudioTaskHandler
-	CancelStudioTask *artifactapp.CancelStudioTaskHandler
+	FlowClient flow.TaskClient
 }
 
 type Server struct {
@@ -23,8 +24,8 @@ type Server struct {
 
 func NewServer(deps Deps) *Server {
 	return &Server{
-		getStudioTask:    deps.GetStudioTask,
-		cancelStudioTask: deps.CancelStudioTask,
+		getStudioTask:    artifactapp.NewGetStudioTaskHandler(deps.FlowClient),
+		cancelStudioTask: artifactapp.NewCancelStudioTaskHandler(deps.FlowClient),
 	}
 }
 

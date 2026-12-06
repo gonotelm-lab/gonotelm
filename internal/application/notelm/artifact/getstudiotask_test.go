@@ -9,31 +9,31 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-type fakeFlowTaskClient struct {
+type fakeFlowClient struct {
 	getFn func(ctx context.Context, id string) (*flow.TaskInfo, error)
 }
 
-func (f *fakeFlowTaskClient) Submit(
+func (f *fakeFlowClient) Submit(
 	context.Context, string, []byte,
 ) (string, error) {
 	panic("not used")
 }
 
-func (f *fakeFlowTaskClient) Get(ctx context.Context, id string) (*flow.TaskInfo, error) {
+func (f *fakeFlowClient) Get(ctx context.Context, id string) (*flow.TaskInfo, error) {
 	return f.getFn(ctx, id)
 }
 
-func (f *fakeFlowTaskClient) Cancel(context.Context, string) error {
+func (f *fakeFlowClient) Cancel(context.Context, string) error {
 	panic("not used")
 }
 
-func (f *fakeFlowTaskClient) Close() error { return nil }
+func (f *fakeFlowClient) Close() error { return nil }
 
-func TestGetFlowTaskHandler_Handle(t *testing.T) {
+func TestGetStudioTaskHandler_Handle(t *testing.T) {
 	want := &flow.TaskInfo{ID: "flow-id", State: flow.TaskStateRunning}
 	var gotID string
 
-	h := NewGetFlowTaskHandler(&fakeFlowTaskClient{
+	h := NewGetStudioTaskHandler(&fakeFlowClient{
 		getFn: func(_ context.Context, id string) (*flow.TaskInfo, error) {
 			gotID = id
 			return want, nil
@@ -47,8 +47,8 @@ func TestGetFlowTaskHandler_Handle(t *testing.T) {
 	assert.Same(t, want, got)
 }
 
-func TestGetFlowTaskHandler_Handle_EmptyID(t *testing.T) {
-	h := NewGetFlowTaskHandler(&fakeFlowTaskClient{
+func TestGetStudioTaskHandler_Handle_EmptyID(t *testing.T) {
+	h := NewGetStudioTaskHandler(&fakeFlowClient{
 		getFn: func(context.Context, string) (*flow.TaskInfo, error) {
 			panic("client must not be called")
 		},
@@ -59,9 +59,9 @@ func TestGetFlowTaskHandler_Handle_EmptyID(t *testing.T) {
 	assert.ErrorIs(t, err, errors.ErrParams)
 }
 
-func TestGetFlowTaskHandler_Handle_ClientError(t *testing.T) {
-	clientErr := errors.ErrNoRecord.Msg("flow task not found")
-	h := NewGetFlowTaskHandler(&fakeFlowTaskClient{
+func TestGetStudioTaskHandler_Handle_ClientError(t *testing.T) {
+	clientErr := errors.ErrNoRecord.Msg("studio task not found")
+	h := NewGetStudioTaskHandler(&fakeFlowClient{
 		getFn: func(context.Context, string) (*flow.TaskInfo, error) {
 			return nil, clientErr
 		},

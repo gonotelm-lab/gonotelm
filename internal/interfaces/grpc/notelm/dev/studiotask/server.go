@@ -10,27 +10,27 @@ import (
 )
 
 type Deps struct {
-	GetFlowTask *artifactapp.GetFlowTaskHandler
+	GetStudioTask *artifactapp.GetStudioTaskHandler
 }
 
 type Server struct {
 	studiotaskv1.UnimplementedStudioTaskServiceServer
 
-	getFlowTask *artifactapp.GetFlowTaskHandler
+	getStudioTask *artifactapp.GetStudioTaskHandler
 }
 
 func NewServer(deps Deps) *Server {
-	return &Server{getFlowTask: deps.GetFlowTask}
+	return &Server{getStudioTask: deps.GetStudioTask}
 }
 
-func (s *Server) GetFlowTask(
+func (s *Server) GetStudioTask(
 	ctx context.Context,
-	req *studiotaskv1.GetFlowTaskRequest,
-) (*studiotaskv1.GetFlowTaskResponse, error) {
-	info, err := s.getFlowTask.Handle(ctx, req.GetId())
+	req *studiotaskv1.GetStudioTaskRequest,
+) (*studiotaskv1.GetStudioTaskResponse, error) {
+	info, err := s.getStudioTask.Handle(ctx, req.GetId())
 	if err != nil {
 		return nil, err
 	}
 
-	return &studiotaskv1.GetFlowTaskResponse{Task: schema.ToProtoFlowTask(info)}, nil
+	return &studiotaskv1.GetStudioTaskResponse{Task: schema.ToProtoStudioTask(info)}, nil
 }

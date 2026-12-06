@@ -309,11 +309,11 @@ func NewNotelm(rootCtx context.Context, cfg *conf.NotelmConfig) (_ *Notelm, outE
 	// ── 10. gRPC Server ──
 	getUserHandler := userapp.NewGetUserHandler(userService, infra.ObjectStore)
 	setUserStatusHandler := userapp.NewSetUserStatusHandler(userService, userRepo, infra.ObjectStore)
-	getFlowTaskHandler := artifactapp.NewGetFlowTaskHandler(flowTaskClient)
+	getStudioTaskHandler := artifactapp.NewGetStudioTaskHandler(flowTaskClient)
 	grpcServer, err := notelmrpc.NewServer(cfg.Grpc, notelmrpc.Deps{
 		GetUser:       getUserHandler,
 		SetUserStatus: setUserStatusHandler,
-		GetFlowTask:   getFlowTaskHandler,
+		GetStudioTask: getStudioTaskHandler,
 	})
 	if err != nil {
 		return nil, err

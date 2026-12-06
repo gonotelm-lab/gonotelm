@@ -10,7 +10,7 @@ import (
 	studiotaskv1 "github.com/gonotelm-lab/apis-go-client/apps/notelm/dev/studiotask/v1"
 )
 
-func TestToProtoFlowTask(t *testing.T) {
+func TestToProtoStudioTask(t *testing.T) {
 	now := time.UnixMilli(1_700_000_000_000)
 	info := &flow.TaskInfo{
 		ID:                "flow-id",
@@ -29,7 +29,7 @@ func TestToProtoFlowTask(t *testing.T) {
 		WorkerID:          42,
 	}
 
-	got := ToProtoFlowTask(info)
+	got := ToProtoStudioTask(info)
 
 	assert.Equal(t, "flow-id", got.GetId())
 	assert.Equal(t, "notelm", got.GetNamespace())
@@ -37,7 +37,7 @@ func TestToProtoFlowTask(t *testing.T) {
 	assert.Equal(t, []byte("payload"), got.GetPayload())
 	assert.Equal(t, []byte("result"), got.GetResult())
 	assert.Equal(t, []byte("boom"), got.GetError())
-	assert.Equal(t, studiotaskv1.FlowTask_STATE_RUNNING, got.GetState())
+	assert.Equal(t, studiotaskv1.StudioTask_STATE_RUNNING, got.GetState())
 	assert.Equal(t, now.UnixMilli(), got.GetCreateTime().AsTime().UnixMilli())
 	assert.Equal(t, now.Add(time.Second).UnixMilli(), got.GetUpdateTime().AsTime().UnixMilli())
 	assert.Equal(t, now.Add(2*time.Second).UnixMilli(), got.GetNextRunTime().AsTime().UnixMilli())
@@ -47,22 +47,22 @@ func TestToProtoFlowTask(t *testing.T) {
 	assert.Equal(t, int64(42), got.GetWorkerId())
 }
 
-func TestToProtoFlowTask_Nil(t *testing.T) {
-	assert.Nil(t, ToProtoFlowTask(nil))
+func TestToProtoStudioTask_Nil(t *testing.T) {
+	assert.Nil(t, ToProtoStudioTask(nil))
 }
 
-func TestToProtoFlowTaskState(t *testing.T) {
-	cases := map[flow.TaskState]studiotaskv1.FlowTask_State{
-		flow.TaskStateUnspecified: studiotaskv1.FlowTask_STATE_UNSPECIFIED,
-		flow.TaskStateInited:      studiotaskv1.FlowTask_STATE_INITED,
-		flow.TaskStateRunning:     studiotaskv1.FlowTask_STATE_RUNNING,
-		flow.TaskStateDone:        studiotaskv1.FlowTask_STATE_DONE,
-		flow.TaskStateFailed:      studiotaskv1.FlowTask_STATE_FAILED,
-		flow.TaskStateCancelled:   studiotaskv1.FlowTask_STATE_CANCELLED,
+func TestToProtoStudioTaskState(t *testing.T) {
+	cases := map[flow.TaskState]studiotaskv1.StudioTask_State{
+		flow.TaskStateUnspecified: studiotaskv1.StudioTask_STATE_UNSPECIFIED,
+		flow.TaskStateInited:      studiotaskv1.StudioTask_STATE_INITED,
+		flow.TaskStateRunning:     studiotaskv1.StudioTask_STATE_RUNNING,
+		flow.TaskStateDone:        studiotaskv1.StudioTask_STATE_DONE,
+		flow.TaskStateFailed:      studiotaskv1.StudioTask_STATE_FAILED,
+		flow.TaskStateCancelled:   studiotaskv1.StudioTask_STATE_CANCELLED,
 	}
 
 	for state, want := range cases {
-		assert.Equal(t, want, ToProtoFlowTaskState(state), "state=%v", state)
+		assert.Equal(t, want, ToProtoStudioTaskState(state), "state=%v", state)
 	}
 }
 

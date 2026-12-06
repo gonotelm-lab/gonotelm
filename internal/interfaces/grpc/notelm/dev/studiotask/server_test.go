@@ -12,52 +12,52 @@ import (
 	studiotaskv1 "github.com/gonotelm-lab/apis-go-client/apps/notelm/dev/studiotask/v1"
 )
 
-type fakeFlowTaskClient struct {
-	getFn func(ctx context.Context, flowTaskID string) (*flow.TaskInfo, error)
+type fakeFlowClient struct {
+	getFn func(ctx context.Context, studioTaskID string) (*flow.TaskInfo, error)
 }
 
-func (f *fakeFlowTaskClient) Submit(context.Context, string, []byte) (string, error) {
+func (f *fakeFlowClient) Submit(context.Context, string, []byte) (string, error) {
 	panic("not used")
 }
 
-func (f *fakeFlowTaskClient) Get(ctx context.Context, flowTaskID string) (*flow.TaskInfo, error) {
-	return f.getFn(ctx, flowTaskID)
+func (f *fakeFlowClient) Get(ctx context.Context, studioTaskID string) (*flow.TaskInfo, error) {
+	return f.getFn(ctx, studioTaskID)
 }
 
-func (f *fakeFlowTaskClient) Cancel(context.Context, string) error {
+func (f *fakeFlowClient) Cancel(context.Context, string) error {
 	panic("not used")
 }
 
-func (f *fakeFlowTaskClient) Close() error { return nil }
+func (f *fakeFlowClient) Close() error { return nil }
 
-func newTestServer(getFn func(ctx context.Context, flowTaskID string) (*flow.TaskInfo, error)) *Server {
-	return NewServer(Deps{GetFlowTask: artifactapp.NewGetFlowTaskHandler(&fakeFlowTaskClient{getFn: getFn})})
+func newTestServer(getFn func(ctx context.Context, studioTaskID string) (*flow.TaskInfo, error)) *Server {
+	return NewServer(Deps{GetStudioTask: artifactapp.NewGetStudioTaskHandler(&fakeFlowClient{getFn: getFn})})
 }
 
-func TestGetFlowTask(t *testing.T) {
+func TestGetStudioTask(t *testing.T) {
 	want := &flow.TaskInfo{ID: "flow-id", State: flow.TaskStateDone}
 	var gotID string
 
-	s := newTestServer(func(_ context.Context, flowTaskID string) (*flow.TaskInfo, error) {
-		gotID = flowTaskID
+	s := newTestServer(func(_ context.Context, studioTaskID string) (*flow.TaskInfo, error) {
+		gotID = studioTaskID
 		return want, nil
 	})
 
-	resp, err := s.GetFlowTask(context.Background(), &studiotaskv1.GetFlowTaskRequest{Id: "flow-id"})
+	resp, err := s.GetStudioTask(context.Background(), &studiotaskv1.GetStudioTaskRequest{Id: "flow-id"})
 
 	assert.NoError(t, err)
 	assert.Equal(t, "flow-id", gotID)
 	assert.Equal(t, "flow-id", resp.GetTask().GetId())
-	assert.Equal(t, studiotaskv1.FlowTask_STATE_DONE, resp.GetTask().GetState())
+	assert.Equal(t, studiotaskv1.StudioTask_STATE_DONE, resp.GetTask().GetState())
 }
 
-func TestGetFlowTask_Error(t *testing.T) {
-	wantErr := errors.ErrNoRecord.Msg("flow task not found")
+func TestGetStudioTask_Error(t *testing.T) {
+	wantErr := errors.ErrNoRecord.Msg("studio task not found")
 	s := newTestServer(func(context.Context, string) (*flow.TaskInfo, error) {
 		return nil, wantErr
 	})
 
-	resp, err := s.GetFlowTask(context.Background(), &studiotaskv1.GetFlowTaskRequest{Id: "missing"})
+	resp, err := s.GetStudioTask(context.Background(), &studiotaskv1.GetStudioTaskRequest{Id: "missing"})
 
 	assert.Nil(t, resp)
 	assert.ErrorIs(t, err, wantErr)

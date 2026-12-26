@@ -183,7 +183,8 @@ func TestAccessServiceResolveOwnerOrMember(t *testing.T) {
 	}
 }
 
-func rolePtr(role vo.Role) *vo.Role { return &role }
+//go:fix inline
+func rolePtr(role vo.Role) *vo.Role { return new(role) }
 
 func newBase(id valobj.Id) coreentity.Base {
 	base := coreentity.NewBase()

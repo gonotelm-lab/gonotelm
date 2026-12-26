@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"net"
 	"os"
-	"sort"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -108,7 +108,7 @@ func TestBatchInserter_CloseDrainsAll(t *testing.T) {
 	}
 
 	const n = 200
-	for i := int64(0); i < n; i++ {
+	for i := range int64(n) {
 		if err := bi.Append(t.Context(), &row{ID: i}); err != nil {
 			t.Fatalf("append %d: %v", i, err)
 		}
@@ -124,7 +124,7 @@ func TestBatchInserter_CloseDrainsAll(t *testing.T) {
 	if len(got) != n {
 		t.Fatalf("lost data: got %d rows want %d", len(got), n)
 	}
-	for i := int64(0); i < n; i++ {
+	for i := range int64(n) {
 		if got[i] != i {
 			t.Fatalf("missing/dup at %d: %v", i, got)
 		}
@@ -164,11 +164,11 @@ func TestBatchInserter_ConcurrentAppendNoLoss(t *testing.T) {
 
 	var wg sync.WaitGroup
 	errCh := make(chan error, workers)
-	for w := 0; w < workers; w++ {
+	for w := range workers {
 		wg.Add(1)
 		go func(base int64) {
 			defer wg.Done()
-			for i := int64(0); i < per; i++ {
+			for i := range int64(per) {
 				id := base + i
 				if err := bi.Append(t.Context(), &row{ID: id}); err != nil {
 					errCh <- err
@@ -191,7 +191,7 @@ func TestBatchInserter_ConcurrentAppendNoLoss(t *testing.T) {
 	if len(got) != total {
 		t.Fatalf("data loss: got %d want %d", len(got), total)
 	}
-	for i := int64(0); i < total; i++ {
+	for i := range int64(total) {
 		if got[i] != i {
 			t.Fatalf("missing/dup around %d: %v", i, got)
 		}
@@ -216,20 +216,18 @@ func TestBatchInserter_ConcurrentCloseAndAppend(t *testing.T) {
 		accepted []int64
 	)
 
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		time.Sleep(5 * time.Millisecond)
 		if err := bi.Close(); err != nil {
 			t.Errorf("close: %v", err)
 		}
-	}()
+	})
 
-	for w := 0; w < workers; w++ {
+	for w := range workers {
 		wg.Add(1)
 		go func(base int64) {
 			defer wg.Done()
-			for i := int64(0); i < per; i++ {
+			for i := range int64(per) {
 				id := base*per + i
 				err := bi.Append(t.Context(), &row{ID: id})
 				switch {
@@ -249,7 +247,7 @@ func TestBatchInserter_ConcurrentCloseAndAppend(t *testing.T) {
 
 	got := countIDs(t)
 	want := append([]int64(nil), accepted...)
-	sort.Slice(want, func(i, j int) bool { return want[i] < want[j] })
+	slices.Sort(want)
 
 	if len(got) != len(want) {
 		t.Fatalf("persisted=%d accepted=%d (loss or phantom)", len(got), len(want))

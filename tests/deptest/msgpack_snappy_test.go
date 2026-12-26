@@ -101,14 +101,14 @@ func TestMsgpackSnappyBenchmark(t *testing.T) {
 
 		t.Run(fmt.Sprintf("size_%d", size), func(t *testing.T) {
 			// 预热
-			for i := 0; i < 100; i++ {
+			for range 100 {
 				data, _ := msgpack.Marshal(msg)
 				snappy.Encode(nil, data)
 			}
 
 			// 正式测试
 			iterations := 1000
-			for i := 0; i < iterations; i++ {
+			for range iterations {
 				data, _ := msgpack.Marshal(msg)
 				snappy.Encode(nil, data)
 			}

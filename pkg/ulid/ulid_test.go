@@ -59,7 +59,7 @@ func TestULIDMonotonic(t *testing.T) {
 		ulids = append(ulids, New())
 	}
 
-	for i := 0; i < 999; i++ {
+	for i := range 999 {
 		if i%50 == 0 {
 			t.Logf("%d: %d", i, ulids[i].UnixMilli())
 		}
@@ -165,13 +165,11 @@ func TestConcurrentSameMillisecond(t *testing.T) {
 	var wg sync.WaitGroup
 	ch := make(chan ULID, 10000)
 	for range 8 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for range 1000 {
 				ch <- New()
 			}
-		}()
+		})
 	}
 	wg.Wait()
 	close(ch)

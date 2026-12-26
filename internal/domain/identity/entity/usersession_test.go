@@ -65,7 +65,7 @@ func TestNewUserSessionId(t *testing.T) {
 
 	want := make([]byte, 16)
 	copy(want, user.Id.Bytes())
-	for i := 0; i < userIdSegmentSize; i++ {
+	for i := range userIdSegmentSize {
 		want[i], want[2*userIdSegmentSize+i] = want[2*userIdSegmentSize+i], want[i]
 	}
 	if !bytes.Equal(account, want) {

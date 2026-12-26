@@ -50,12 +50,12 @@ func (a *Text2AudioRecorderAdapter) Record(ctx context.Context, record *text2aud
 		CreateTime:     now,
 	}
 	if record.Text != "" {
-		log.Text = ptr(record.Text)
+		log.Text = new(record.Text)
 	}
 	if record.Parameters != nil {
 		log.Model = record.Parameters.Model
 		if modelParameters, err := json.Marshal(record.Parameters); err == nil {
-			log.ModelParameters = ptr(pkgstring.FromBytes(modelParameters))
+			log.ModelParameters = new(pkgstring.FromBytes(modelParameters))
 		}
 	}
 	if record.Usage != nil {
@@ -84,7 +84,7 @@ func (a *Text2AudioRecorderAdapter) Record(ctx context.Context, record *text2aud
 		log.Metadata = metadatas
 	}
 	if record.Error != nil {
-		log.Error = ptr(record.Error.Error())
+		log.Error = new(record.Error.Error())
 	}
 
 	err := a.store.Create(ctx, log)

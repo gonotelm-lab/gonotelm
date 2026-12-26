@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"maps"
 	"strings"
 
 	einoparser "github.com/cloudwego/eino/components/document/parser"
@@ -66,9 +67,7 @@ func (p *XLSXParser) Parse(
 		if commonOpts.URI != "" {
 			meta[einoparser.MetaKeySource] = commonOpts.URI
 		}
-		for k, v := range commonOpts.ExtraMeta {
-			meta[k] = v
-		}
+		maps.Copy(meta, commonOpts.ExtraMeta)
 	}
 
 	return []*schema.Document{{

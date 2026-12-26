@@ -365,7 +365,7 @@ func TestLLMLogStoreImpl_Query_LimitOffset(t *testing.T) {
 	userID := "query-user-page"
 
 	logs := make([]*schema.LLMLog, 3)
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		logs[i] = &schema.LLMLog{
 			Id:            fmt.Sprintf("q-page-%d", i),
 			UserId:        userID,

@@ -52,10 +52,7 @@ func toRecordOutput(embeddings [][]float64) *RecordOutput {
 		return &RecordOutput{Count: 0}
 	}
 
-	dims := 0
-	if len(embeddings[0]) > 0 {
-		dims = len(embeddings[0])
-	}
+	dims := max(len(embeddings[0]), 0)
 
 	return &RecordOutput{
 		Count:      len(embeddings),

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"slices"
 	"sync"
 
 	artifactsyncer "github.com/gonotelm-lab/gonotelm/internal/application/notelm/artifact/syncer"
@@ -45,8 +46,8 @@ func (a *Notelm) Close() error {
 		a.wg.Wait()
 	}
 
-	for i := len(a.closers) - 1; i >= 0; i-- {
-		if err := a.closers[i].Close(); err != nil {
+	for _, v := range slices.Backward(a.closers) {
+		if err := v.Close(); err != nil {
 			slog.Error("close error", "err", err)
 		}
 	}
@@ -61,8 +62,8 @@ func NewNotelm(rootCtx context.Context, cfg *conf.NotelmConfig) (_ *Notelm, outE
 	addCloser := func(c io.Closer) { closers = append(closers, c) }
 	defer func() {
 		if outErr != nil {
-			for i := len(closers) - 1; i >= 0; i-- {
-				if err := closers[i].Close(); err != nil {
+			for _, closer := range slices.Backward(closers) {
+				if err := closer.Close(); err != nil {
 					slog.Error("close error", "err", err)
 				}
 			}

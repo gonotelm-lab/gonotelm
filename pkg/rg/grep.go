@@ -295,10 +295,7 @@ func collectMatchLines(indices [][]int, starts []int) []int {
 		if endOffset > idx[0] {
 			endOffset--
 		}
-		endLine := lineByOffset(starts, endOffset)
-		if endLine < startLine {
-			endLine = startLine
-		}
+		endLine := max(lineByOffset(starts, endOffset), startLine)
 
 		for ln := startLine; ln <= endLine; ln++ {
 			if _, ok := seen[ln]; ok {

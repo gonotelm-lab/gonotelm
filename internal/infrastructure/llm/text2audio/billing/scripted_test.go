@@ -14,7 +14,8 @@ import (
 //go:embed testdata/qwen.text2audio
 var testQwenText2AudioScript string
 
-func ptrInt64(v int64) *int64 { return &v }
+//go:fix inline
+func ptrInt64(v int64) *int64 { return new(v) }
 
 func TestNewScriptedCharacterPriceProvider_CompilesQwenScript(t *testing.T) {
 	_, err := NewScriptedCharacterPriceProvider(testQwenText2AudioScript)

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"slices"
 
 	confshared "github.com/gonotelm-lab/gonotelm/internal/conf/shared"
 	infraadapter "github.com/gonotelm-lab/gonotelm/internal/infrastructure/adapter"
@@ -381,8 +382,8 @@ func NewInfraWith(
 	infra := &Infra{}
 	defer func() {
 		if finalErr != nil { // on failure, close whatever was already built
-			for i := len(infra.closers) - 1; i >= 0; i-- {
-				if err := infra.closers[i].Close(); err != nil {
+			for _, v := range slices.Backward(infra.closers) {
+				if err := v.Close(); err != nil {
 					slog.Error("close error", "err", err)
 				}
 			}
@@ -437,8 +438,8 @@ func componentSet(components []Component) map[Component]struct{} {
 
 func (s *Infra) Close(ctx context.Context) error {
 	// in reverse order
-	for i := len(s.closers) - 1; i >= 0; i-- {
-		if err := s.closers[i].Close(); err != nil {
+	for _, v := range slices.Backward(s.closers) {
+		if err := v.Close(); err != nil {
 			slog.Error("close error", "err", err)
 		}
 	}

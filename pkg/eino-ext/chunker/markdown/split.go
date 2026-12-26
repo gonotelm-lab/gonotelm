@@ -256,7 +256,7 @@ func coalesceAdjacentBlocks(source []byte, items []topLevelItem) []topLevelItem 
 	}
 
 	out := make([]topLevelItem, 0, len(items))
-	for i := 0; i < len(items); i++ {
+	for i := range items {
 		item := items[i]
 		if item.isHeading {
 			out = append(out, item)

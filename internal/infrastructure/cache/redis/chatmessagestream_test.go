@@ -305,7 +305,7 @@ func TestChatMessageStreamCache_PullEventStream_WithExplicitCustomId(t *testing.
 
 		lastRecvId := ""
 		fetched := make([]*schema.ChatMessageStreamEvent, 0)
-		for round := 0; round < 3; round++ {
+		for range 3 {
 			events, err := testChatMessageStreamCache.PullEventStream(
 				ctx, testKey, schema.PullEventStreamArgs{
 					LastId: lastRecvId,

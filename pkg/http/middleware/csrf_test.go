@@ -43,7 +43,7 @@ func csrfTokenFromSetCookie(w *ut.ResponseRecorder) string {
 		if !strings.HasPrefix(raw, testCSRFCookie+"=") {
 			return
 		}
-		pair := strings.SplitN(raw, ";", 2)[0]
+		pair, _, _ := strings.Cut(raw, ";")
 		token = strings.TrimPrefix(pair, testCSRFCookie+"=")
 	})
 	return token

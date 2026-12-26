@@ -61,7 +61,7 @@ func TestMergeChunksLargeText(t *testing.T) {
 	var original strings.Builder
 	original.Grow((len(unit) + 2) * chunkCount)
 
-	for i := 0; i < chunkCount; i++ {
+	for i := range chunkCount {
 		chunk := unit + strconv.Itoa(i%10)
 		chunks = append(chunks, chunk)
 		original.WriteString(chunk)

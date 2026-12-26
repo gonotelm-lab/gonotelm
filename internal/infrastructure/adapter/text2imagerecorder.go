@@ -46,12 +46,12 @@ func (a *Text2ImageRecorderAdapter) Record(ctx context.Context, record *text2ima
 		CreateTime:     now,
 	}
 	if record.Prompt != "" {
-		log.Prompt = ptr(record.Prompt)
+		log.Prompt = new(record.Prompt)
 	}
 	if record.Parameters != nil {
 		log.Model = record.Parameters.Model
 		if modelParameters, err := json.Marshal(record.Parameters); err == nil {
-			log.ModelParameters = ptr(pkgstring.FromBytes(modelParameters))
+			log.ModelParameters = new(pkgstring.FromBytes(modelParameters))
 		}
 	}
 	if record.Usage != nil {
@@ -84,7 +84,7 @@ func (a *Text2ImageRecorderAdapter) Record(ctx context.Context, record *text2ima
 		log.Metadata = metadatas
 	}
 	if record.Error != nil {
-		log.Error = ptr(record.Error.Error())
+		log.Error = new(record.Error.Error())
 	}
 
 	err := a.store.Create(ctx, log)

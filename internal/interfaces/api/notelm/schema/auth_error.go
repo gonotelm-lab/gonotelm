@@ -1,6 +1,7 @@
 package schema
 
 import (
+	"maps"
 	"net/url"
 
 	identerr "github.com/gonotelm-lab/gonotelm/internal/domain/identity/errors"
@@ -86,9 +87,7 @@ func (q AuthCallbackErrorQuery) AppendTo(raw string) (string, error) {
 	}
 
 	query := target.Query()
-	for key, values := range q.values() {
-		query[key] = values
-	}
+	maps.Copy(query, q.values())
 	target.RawQuery = query.Encode()
 
 	return target.String(), nil

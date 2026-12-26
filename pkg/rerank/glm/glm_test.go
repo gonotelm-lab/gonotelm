@@ -192,7 +192,7 @@ func TestRerank_InvalidInput(t *testing.T) {
 				{
 					Part: &schema.Part{
 						Type:  schema.PartTypeImage,
-						Image: &schema.Image{URL: ptr("https://example.com/a.png")},
+						Image: &schema.Image{URL: new("https://example.com/a.png")},
 					},
 				},
 			},

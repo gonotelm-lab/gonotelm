@@ -10,6 +10,6 @@ type BigcacheLogger struct{}
 
 var _ bigcache.Logger = &BigcacheLogger{}
 
-func (l *BigcacheLogger) Printf(format string, v ...interface{}) {
+func (l *BigcacheLogger) Printf(format string, v ...any) {
 	slog.Info(format, v...)
 }

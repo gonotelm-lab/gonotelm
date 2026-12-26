@@ -56,17 +56,17 @@ func (a *LLMRecorderAdapter) Record(ctx context.Context, record *chat.Record) er
 	if record.Parameters != nil {
 		log.Model = record.Parameters.Model
 		if modelParameters, err := json.Marshal(record.Parameters); err == nil {
-			log.ModelParameters = ptr(pkgstring.FromBytes(modelParameters))
+			log.ModelParameters = new(pkgstring.FromBytes(modelParameters))
 		}
 	}
 	if len(record.Input) > 0 {
 		if input, err := json.Marshal(record.Input); err == nil {
-			log.Input = ptr(pkgstring.FromBytes(input))
+			log.Input = new(pkgstring.FromBytes(input))
 		}
 	}
 	if record.Output != nil {
 		if output, err := json.Marshal(record.Output); err == nil {
-			log.Output = ptr(pkgstring.FromBytes(output))
+			log.Output = new(pkgstring.FromBytes(output))
 		}
 		log.ToolCalls = toLLMLogToolCalls(record.Output.ToolCalls)
 	}
@@ -109,7 +109,7 @@ func (a *LLMRecorderAdapter) Record(ctx context.Context, record *chat.Record) er
 		log.Metadata = metadatas
 	}
 	if record.Error != nil {
-		log.Error = ptr(record.Error.Error())
+		log.Error = new(record.Error.Error())
 	}
 
 	err := a.store.Create(ctx, log)
@@ -145,8 +145,4 @@ func toToolDefinitions(tools []*chat.RecordInputTool) map[string]string {
 		}
 	}
 	return definitions
-}
-
-func ptr[T any](t T) *T {
-	return &t
 }

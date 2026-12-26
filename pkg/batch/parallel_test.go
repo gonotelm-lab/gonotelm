@@ -31,10 +31,8 @@ func TestParallelMapReturnsError(t *testing.T) {
 	input := []int{1, 2, 3, 4}
 
 	_, err := ParallelMap(context.Background(), input, 2, 2, func(ctx context.Context, batch []int) ([]int, error) {
-		for _, v := range batch {
-			if v == 3 {
-				return nil, fmt.Errorf("boom")
-			}
+		if slices.Contains(batch, 3) {
+			return nil, fmt.Errorf("boom")
 		}
 		return batch, nil
 	})

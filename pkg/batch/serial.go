@@ -28,10 +28,7 @@ func BatchMap[In any, Out any](
 			return nil, err
 		}
 
-		end := start + batchSize
-		if end > len(items) {
-			end = len(items)
-		}
+		end := min(start+batchSize, len(items))
 
 		rows, err := fn(ctx, items[start:end])
 		if err != nil {

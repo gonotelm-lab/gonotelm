@@ -32,8 +32,7 @@ func resultFrom(e *xerror.InnerError) *Result {
 }
 
 func ResultFromError(err error) *Result {
-	var e *xerror.InnerError
-	if errors.As(err, &e) {
+	if e, ok := errors.AsType[*xerror.InnerError](err); ok {
 		return &Result{
 			Code: e.Code,
 			Msg:  e.Message,

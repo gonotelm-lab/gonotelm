@@ -19,8 +19,8 @@ func getFields(v any, keep func(v string) bool) (string, []string) {
 		return "", nil
 	}
 
-	for i := range val.NumField() {
-		field := val.Field(i)
+	for field := range val.Fields() {
+		field := field
 		if field.PkgPath != "" {
 			continue
 		}

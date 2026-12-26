@@ -28,7 +28,6 @@ func BenchmarkMergeChunksByTotalTextLength(b *testing.B) {
 	}
 
 	for _, tc := range cases {
-		tc := tc
 		chunks := benchmarkChunksByTotalLen(tc.totalLen, chunkLen)
 		totalLen := totalStringLength(chunks)
 		if totalLen != tc.totalLen {

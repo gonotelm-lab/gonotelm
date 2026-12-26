@@ -103,8 +103,7 @@ func logRPCError(
 func classifyRPCError(err error) (codes.Code, *xerror.InnerError) {
 	cause := xerror.Cause(err)
 
-	var ie *xerror.InnerError
-	if stderr.As(cause, &ie) {
+	if ie, ok := stderr.AsType[*xerror.InnerError](cause); ok {
 		if ie.ShouldLogError() {
 			return codes.Internal, ie
 		}

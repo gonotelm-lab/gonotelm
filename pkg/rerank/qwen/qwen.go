@@ -332,7 +332,7 @@ func parseResultDocument(raw any) *schema.Document {
 			result.Part = &schema.Part{
 				Type: schema.PartTypeImage,
 				Image: &schema.Image{
-					URL: ptr(strings.TrimSpace(image)),
+					URL: new(strings.TrimSpace(image)),
 				},
 			}
 		}
@@ -350,8 +350,4 @@ func parseResultDocument(raw any) *schema.Document {
 		}
 	}
 	return nil
-}
-
-func ptr[T any](v T) *T {
-	return &v
 }

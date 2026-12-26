@@ -200,8 +200,7 @@ func TestSyncer_PollOne_ReachesTerminalAndStops(t *testing.T) {
 		GlobalBatchSize: 100,
 	}, &stubEventBus{})
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 
 	go s.PollOne(ctx, a.Id, a.FlowTaskId)
 
@@ -238,8 +237,7 @@ func TestSyncer_GlobalScan_CatchesPendingArtifacts(t *testing.T) {
 		GlobalBatchSize: 100,
 	}, &stubEventBus{})
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 
 	s.scanOnce(ctx)
 
@@ -260,8 +258,7 @@ func TestSyncer_Shutdown_StopsLoops(t *testing.T) {
 		GlobalBatchSize: 100,
 	}, &stubEventBus{})
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 
 	s.Start(ctx)
 

@@ -98,7 +98,7 @@ func TestModulePath_ResolvedFromRuntimeBuildInfo(t *testing.T) {
 		t.Fatal("modulePath is empty: runtime build info is unavailable in this binary")
 	}
 
-	if got := reflect.TypeOf(hertzSlogger{}).PkgPath(); got != modulePath+"/pkg/log" {
+	if got := reflect.TypeFor[hertzSlogger]().PkgPath(); got != modulePath+"/pkg/log" {
 		t.Fatalf("modulePath=%q does not match the package path %q", modulePath, got)
 	}
 }

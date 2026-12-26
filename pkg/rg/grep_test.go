@@ -154,10 +154,10 @@ func TestGrep_MultilineLargeFixture_Params(t *testing.T) {
 }
 
 func TestParams_WithoutTextContentFields(t *testing.T) {
-	if _, ok := reflect.TypeOf(Params{}).FieldByName("Text"); ok {
+	if _, ok := reflect.TypeFor[Params]().FieldByName("Text"); ok {
 		t.Fatal("Params should not contain Text field")
 	}
-	if _, ok := reflect.TypeOf(Params{}).FieldByName("Content"); ok {
+	if _, ok := reflect.TypeFor[Params]().FieldByName("Content"); ok {
 		t.Fatal("Params should not contain Content field")
 	}
 }

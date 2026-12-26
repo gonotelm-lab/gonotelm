@@ -139,10 +139,7 @@ func writeOneChart(b *strings.Builder, c extractedChart) {
 		if ser.Name != "" {
 			fmt.Fprintf(b, "Series: %s\n\n", escapeCell(ser.Name))
 		}
-		n := len(ser.Values)
-		if len(ser.Categories) > n {
-			n = len(ser.Categories)
-		}
+		n := max(len(ser.Categories), len(ser.Values))
 		if n == 0 {
 			continue
 		}

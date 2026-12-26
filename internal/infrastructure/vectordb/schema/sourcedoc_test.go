@@ -36,8 +36,9 @@ func TestSourceDocGetInt64Meta(t *testing.T) {
 	}
 }
 
+//go:fix inline
 func int64Ptr(v int64) *int64 {
-	return &v
+	return new(v)
 }
 
 func TestSourceDocGetFloat64Meta(t *testing.T) {

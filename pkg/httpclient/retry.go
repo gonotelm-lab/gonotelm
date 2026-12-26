@@ -165,8 +165,7 @@ func (r *RetryRoundTripper) shouldRetry(err error, resp *http.Response) bool {
 		if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) { // ctx此时已经Done了，同一个ctx重试无意义
 			return false
 		}
-		var urlErr *url.Error
-		if errors.As(err, &urlErr) {
+		if _, ok := errors.AsType[*url.Error](err); ok {
 			return true
 		}
 		return true

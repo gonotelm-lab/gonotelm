@@ -6,12 +6,18 @@ import (
 	"log/slog"
 	"net"
 
-	userapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/identity/user"
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
+	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
+	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
+	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
+	identityservice "github.com/gonotelm-lab/gonotelm/internal/domain/identity/service"
+	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
 	devident "github.com/gonotelm-lab/gonotelm/internal/interfaces/grpc/notelm/dev/identity"
+	devstudiotask "github.com/gonotelm-lab/gonotelm/internal/interfaces/grpc/notelm/dev/studiotask"
 	grpcmw "github.com/gonotelm-lab/gonotelm/pkg/grpc/middleware"
 
 	identityv1 "github.com/gonotelm-lab/apis-go-client/apps/notelm/dev/identity/v1"
+	studiotaskv1 "github.com/gonotelm-lab/apis-go-client/apps/notelm/dev/studiotask/v1"
 
 	"google.golang.org/grpc"
 )
@@ -23,8 +29,11 @@ type Server struct {
 }
 
 type Deps struct {
-	GetUser       *userapp.GetUserHandler
-	SetUserStatus *userapp.SetUserStatusHandler
+	UserService  *identityservice.UserService
+	UserRepo     identrepo.UserRepository
+	ObjectStore  adapter.ObjectPublicURLer
+	ArtifactRepo artifactrepo.Repository
+	FlowClient   flow.TaskClient
 }
 
 func NewServer(cfg conf.GrpcConfig, deps Deps) (*Server, error) {
@@ -38,8 +47,14 @@ func NewServer(cfg conf.GrpcConfig, deps Deps) (*Server, error) {
 	)
 
 	identityv1.RegisterIdentityServiceServer(gs, devident.NewServer(devident.Deps{
-		GetUser:       deps.GetUser,
-		SetUserStatus: deps.SetUserStatus,
+		UserService: deps.UserService,
+		UserRepo:    deps.UserRepo,
+		ObjectStore: deps.ObjectStore,
+	}))
+
+	studiotaskv1.RegisterStudioTaskServiceServer(gs, devstudiotask.NewServer(devstudiotask.Deps{
+		ArtifactRepo: deps.ArtifactRepo,
+		FlowClient:   deps.FlowClient,
 	}))
 
 	return &Server{

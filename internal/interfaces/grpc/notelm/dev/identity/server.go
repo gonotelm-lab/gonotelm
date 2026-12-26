@@ -4,6 +4,9 @@ import (
 	"context"
 
 	userapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/identity/user"
+	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
+	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
+	identityservice "github.com/gonotelm-lab/gonotelm/internal/domain/identity/service"
 	"github.com/gonotelm-lab/gonotelm/internal/interfaces/grpc/notelm/schema"
 
 	identityv1 "github.com/gonotelm-lab/apis-go-client/apps/notelm/dev/identity/v1"
@@ -17,14 +20,15 @@ type Server struct {
 }
 
 type Deps struct {
-	GetUser       *userapp.GetUserHandler
-	SetUserStatus *userapp.SetUserStatusHandler
+	UserService *identityservice.UserService
+	UserRepo    identrepo.UserRepository
+	ObjectStore adapter.ObjectPublicURLer
 }
 
 func NewServer(deps Deps) *Server {
 	return &Server{
-		getUser:       deps.GetUser,
-		setUserStatus: deps.SetUserStatus,
+		getUser:       userapp.NewGetUserHandler(deps.UserService, deps.ObjectStore),
+		setUserStatus: userapp.NewSetUserStatusHandler(deps.UserService, deps.UserRepo, deps.ObjectStore),
 	}
 }
 

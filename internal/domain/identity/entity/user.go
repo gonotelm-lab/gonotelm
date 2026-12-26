@@ -4,9 +4,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	identerr "github.com/gonotelm-lab/gonotelm/internal/domain/identity/errors"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgstr "github.com/gonotelm-lab/gonotelm/pkg/string"
 	pkguuid "github.com/gonotelm-lab/gonotelm/pkg/uuid"
 )
@@ -73,7 +73,7 @@ func (u *User) normalizeNickname() {
 }
 
 // 生成一个新的头像存储Key
-func (u *User) GenerateAvatarKey(keyFactory adapter.StoreKeyFactory) (valobj.StoreKey, error) {
+func (u *User) GenerateAvatarKey(keyFactory port.StoreKeyFactory) (valobj.StoreKey, error) {
 	token, err := pkguuid.NewRandomURLToken(8)
 	if err != nil {
 		return valobj.StoreKey{}, err

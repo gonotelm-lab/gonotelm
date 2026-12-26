@@ -6,15 +6,15 @@ import (
 	"io"
 	"log/slog"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/storage"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
 var (
-	_ adapter.ObjectStore     = (*ObjectStoreImpl)(nil)
-	_ adapter.StoreKeyFactory = (*StoreKeyFactoryImpl)(nil)
+	_ port.ObjectStore     = (*ObjectStoreImpl)(nil)
+	_ port.StoreKeyFactory = (*StoreKeyFactoryImpl)(nil)
 )
 
 // ObjectStoreImpl 持有"桶名 → 存储实例"的路由表。
@@ -119,14 +119,14 @@ func (s *ObjectStoreImpl) UploadReader(
 func (s *ObjectStoreImpl) PresignUpload(
 	ctx context.Context,
 	key valobj.StoreKey,
-	opts *adapter.UploadOptions,
-) (*adapter.PresignUploadResult, error) {
+	opts *port.UploadOptions,
+) (*port.PresignUploadResult, error) {
 	st, err := s.resolve(key)
 	if err != nil {
 		return nil, err
 	}
 	if opts == nil {
-		opts = &adapter.UploadOptions{}
+		opts = &port.UploadOptions{}
 	}
 
 	presignResult, err := st.PresignedPostPolicy(ctx, &storage.PresignedPostPolicyRequest{
@@ -140,7 +140,7 @@ func (s *ObjectStoreImpl) PresignUpload(
 		return nil, errors.WithMessagef(err, "presign upload object failed, key=%s", key)
 	}
 
-	return &adapter.PresignUploadResult{
+	return &port.PresignUploadResult{
 		Method:  presignResult.Method,
 		Url:     presignResult.Url,
 		Forms:   presignResult.Forms,
@@ -185,7 +185,7 @@ func (s *ObjectStoreImpl) CheckExist(ctx context.Context, key valobj.StoreKey) (
 func (s *ObjectStoreImpl) GetObject(
 	ctx context.Context,
 	key valobj.StoreKey,
-) ([]byte, *adapter.ObjectInfo, error) {
+) ([]byte, *port.ObjectInfo, error) {
 	st, err := s.resolve(key)
 	if err != nil {
 		return nil, nil, err
@@ -194,7 +194,7 @@ func (s *ObjectStoreImpl) GetObject(
 	object, err := st.GetObject(ctx, &storage.GetObjectRequest{Key: key.Key})
 	if err != nil {
 		if errors.Is(err, storage.ErrObjectNotFound) {
-			return nil, nil, adapter.ErrObjectNotFound
+			return nil, nil, port.ErrObjectNotFound
 		}
 
 		return nil, nil, errors.WithMessagef(err, "get object failed, key=%s", key)
@@ -208,7 +208,7 @@ func (s *ObjectStoreImpl) GetPartialObject(
 	key valobj.StoreKey,
 	offset int64,
 	length int64,
-) ([]byte, *adapter.ObjectInfo, error) {
+) ([]byte, *port.ObjectInfo, error) {
 	st, err := s.resolve(key)
 	if err != nil {
 		return nil, nil, err
@@ -221,7 +221,7 @@ func (s *ObjectStoreImpl) GetPartialObject(
 	})
 	if err != nil {
 		if errors.Is(err, storage.ErrObjectNotFound) {
-			return nil, nil, adapter.ErrObjectNotFound
+			return nil, nil, port.ErrObjectNotFound
 		}
 
 		return nil, nil, errors.WithMessagef(err, "get partial object failed, key=%s", key)
@@ -293,12 +293,12 @@ func (s *ObjectStoreImpl) PublicURL(ctx context.Context, key valobj.StoreKey) (s
 	return publicStore.GetObjectUrl(ctx, key.Key), nil
 }
 
-func objectInfoOf(info *storage.ObjectInfo) *adapter.ObjectInfo {
+func objectInfoOf(info *storage.ObjectInfo) *port.ObjectInfo {
 	if info == nil {
 		return nil
 	}
 
-	return &adapter.ObjectInfo{
+	return &port.ObjectInfo{
 		Key:         info.Key,
 		Size:        info.Size,
 		ContentType: info.ContentType,

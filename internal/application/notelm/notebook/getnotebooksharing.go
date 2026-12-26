@@ -3,7 +3,6 @@ package notebook
 import (
 	"context"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	identityentity "github.com/gonotelm-lab/gonotelm/internal/domain/identity/entity"
 	identityrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
@@ -11,6 +10,7 @@ import (
 	notebookrepo "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/repository"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/notebook/vo"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	pkgslices "github.com/gonotelm-lab/gonotelm/pkg/slices"
 )
@@ -39,7 +39,7 @@ func NewGetNotebookSharingHandler(
 	notebookAccessService *notebookservice.AccessService,
 	memberRepo notebookrepo.MemberRepository,
 	userRepo identityrepo.UserRepository,
-	objectStore adapter.ObjectPublicURLer,
+	objectStore port.ObjectPublicURLer,
 ) *GetNotebookSharingHandler {
 	return &GetNotebookSharingHandler{
 		baseHandler: newBaseHandler(notebookRepo, notebookAccessService, userRepo, objectStore),

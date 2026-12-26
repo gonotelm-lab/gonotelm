@@ -8,8 +8,8 @@ import (
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 
 	einoschema "github.com/cloudwego/eino/schema"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/chat"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 )
 
 const titleMakerPromptTemplate = `
@@ -37,7 +37,7 @@ type TitleMakerImpl struct {
 	llm      *chat.Gateway
 }
 
-func NewTitleMaker(gw *chat.Gateway, provider chat.Provider, model string) adapter.TitleMaker {
+func NewTitleMaker(gw *chat.Gateway, provider chat.Provider, model string) port.TitleMaker {
 	return &TitleMakerImpl{
 		provider: provider,
 		model:    model,
@@ -48,9 +48,9 @@ func NewTitleMaker(gw *chat.Gateway, provider chat.Provider, model string) adapt
 func (t *TitleMakerImpl) MakeTitle(
 	ctx context.Context,
 	text string,
-	opts ...adapter.MakeTitleOption,
+	opts ...port.MakeTitleOption,
 ) (string, error) {
-	opt := adapter.MakeTitleOptionImpl{
+	opt := port.MakeTitleOptionImpl{
 		MinLen: defaultTitleMinLen,
 		MaxLen: defaultTitleMaxLen,
 	}

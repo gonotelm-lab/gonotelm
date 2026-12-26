@@ -7,7 +7,6 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	artifactentity "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
@@ -18,6 +17,7 @@ import (
 	domainerr "github.com/gonotelm-lab/gonotelm/internal/domain/source/errors"
 	sourcerepo "github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	pkgstring "github.com/gonotelm-lab/gonotelm/pkg/string"
@@ -35,8 +35,8 @@ type ConvertNoteToSourceHandler struct {
 	*baseHandler
 	notebookRepo notebookrepo.Repository
 	sourceRepo   sourcerepo.Repository
-	objectStore  adapter.ObjectStore
-	keyFactory   adapter.StoreKeyFactory
+	objectStore  port.ObjectStore
+	keyFactory   port.StoreKeyFactory
 	eventBus     eventbus.Publisher
 }
 
@@ -45,8 +45,8 @@ func NewConvertNoteToSourceHandler(
 	notebookAccessService *notebookservice.AccessService,
 	sourceRepo sourcerepo.Repository,
 	notebookRepo notebookrepo.Repository,
-	objectStore adapter.ObjectStore,
-	keyFactory adapter.StoreKeyFactory,
+	objectStore port.ObjectStore,
+	keyFactory port.StoreKeyFactory,
 	eventBus eventbus.Publisher,
 ) *ConvertNoteToSourceHandler {
 	return &ConvertNoteToSourceHandler{

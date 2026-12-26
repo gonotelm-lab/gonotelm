@@ -4,21 +4,21 @@ import (
 	"context"
 
 	"github.com/gonotelm-lab/gonotelm/internal/application/sourcejob/source"
-	adapterdefine "github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	notebookrepo "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/repository"
 	sourcerepo "github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 )
 
 type Deps struct {
 	SourceRepo       sourcerepo.Repository
 	NotebookRepo     notebookrepo.Repository
-	ObjectStore      adapterdefine.ObjectStore
-	KeyFactory       adapterdefine.StoreKeyFactory
+	ObjectStore      port.ObjectStore
+	KeyFactory       port.StoreKeyFactory
 	SourceDocRepo    sourcerepo.SourceDocRepository
 	EventBus         *eventbus.CompositeEventBus
-	Summarizer       adapterdefine.Summarizer
-	ImageInterpreter adapterdefine.ImageInterpreter
+	Summarizer       port.Summarizer
+	ImageInterpreter port.ImageInterpreter
 }
 
 func Init(ctx context.Context, deps *Deps) {

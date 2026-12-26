@@ -3,7 +3,7 @@ package adapter
 import (
 	"context"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -12,7 +12,7 @@ const bcryptCost = 12
 
 type BcryptHasher struct{}
 
-var _ adapter.PasswordHasher = (*BcryptHasher)(nil)
+var _ port.PasswordHasher = (*BcryptHasher)(nil)
 
 func NewBcryptHasher() *BcryptHasher {
 	return &BcryptHasher{}

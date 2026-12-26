@@ -3,17 +3,17 @@ package adapter
 import (
 	"context"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/mail"
 )
 
-// MailerImpl 实现 core/adapter.Mailer：只做传输，不碰邮件内容
+// MailerImpl 实现 port.Mailer：只做传输，不碰邮件内容
 // 邮件形态（验证码 / 重置链接）由身份域的邮件端口决定，见 identitymailer.go
 type MailerImpl struct {
 	sender mail.Sender
 }
 
-var _ adapter.Mailer = (*MailerImpl)(nil)
+var _ port.Mailer = (*MailerImpl)(nil)
 
 func NewMailer(sender mail.Sender) *MailerImpl {
 	return &MailerImpl{sender: sender}

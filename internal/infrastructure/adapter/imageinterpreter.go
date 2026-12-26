@@ -9,8 +9,8 @@ import (
 	"strings"
 
 	"github.com/gabriel-vasile/mimetype"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/chat"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	pkgstring "github.com/gonotelm-lab/gonotelm/pkg/string"
@@ -46,7 +46,7 @@ Allowed optional headings and what they contain:
 - ## Visual details — only what text does not cover; no aesthetic commentary`
 )
 
-var _ adapter.ImageInterpreter = (*ImageInterpreterImpl)(nil)
+var _ port.ImageInterpreter = (*ImageInterpreterImpl)(nil)
 
 func NewImageInterpreter(gateway *chat.Gateway, provider chat.Provider, model string) (*ImageInterpreterImpl, error) {
 	modelProvider, err := gateway.GetModelProvider(provider)

@@ -6,11 +6,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	artifactentity "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 )
 
 type Config struct {
@@ -35,7 +35,7 @@ func ConfigWithDefaults(cfg Config) Config {
 type Syncer struct {
 	repo     artifactrepo.Repository
 	flow     flow.TaskClient
-	storage  adapter.ObjectStore
+	storage  port.ObjectStore
 	cfg      Config
 	wg       sync.WaitGroup
 	stop     chan struct{}
@@ -45,7 +45,7 @@ type Syncer struct {
 func New(
 	repo artifactrepo.Repository,
 	flowc flow.TaskClient,
-	storage adapter.ObjectStore,
+	storage port.ObjectStore,
 	cfg Config,
 	eventBus eventbus.Publisher,
 ) *Syncer {

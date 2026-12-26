@@ -6,7 +6,6 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
 	notebookentity "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/entity"
@@ -15,6 +14,7 @@ import (
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
 	sourceentity "github.com/gonotelm-lab/gonotelm/internal/domain/source/entity"
 	sourcerepo "github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	pkgstring "github.com/gonotelm-lab/gonotelm/pkg/string"
@@ -28,8 +28,8 @@ type GenerateDescriptionHandler struct {
 	*baseHandler
 
 	sourceRepo sourcerepo.Repository
-	distLock   adapter.DistributedLock
-	summarizer adapter.Summarizer
+	distLock   port.DistributedLock
+	summarizer port.Summarizer
 	aiDescRepo notebookrepo.AIDescriptionRepository
 }
 
@@ -38,8 +38,8 @@ func NewGenerateDescriptionHandler(
 	notebookAccessService *notebookservice.AccessService,
 	sourceRepo sourcerepo.Repository,
 	userRepo identrepo.UserRepository,
-	distLock adapter.DistributedLock,
-	summarizer adapter.Summarizer,
+	distLock port.DistributedLock,
+	summarizer port.Summarizer,
 	aiDescRepo notebookrepo.AIDescriptionRepository,
 ) *GenerateDescriptionHandler {
 	return &GenerateDescriptionHandler{
@@ -98,7 +98,7 @@ func (h *GenerateDescriptionHandler) generateDescription(
 	err = h.distLock.WithLockWithRetry(
 		ctx,
 		notebookDescGenerateLockKey(notebook.Id),
-		adapter.DefaultRetrySpec,
+		port.DefaultRetrySpec,
 		func(ctx context.Context) error {
 			if cached, err := h.getCachedDescription(ctx, notebook.Id, fp); err != nil {
 				return err

@@ -3,11 +3,11 @@ package artifact
 import (
 	"context"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	artifactentity "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 )
 
 type StatusRequest struct{ ArtifactId valobj.Id }
@@ -25,13 +25,13 @@ type StatusResponse struct {
 
 type GetArtifactStatusHandler struct {
 	*baseHandler
-	storage adapter.ObjectStore
+	storage port.ObjectStore
 }
 
 func NewGetArtifactStatusHandler(
 	repo artifactrepo.Repository,
 	notebookAccessService *notebookservice.AccessService,
-	storage adapter.ObjectStore,
+	storage port.ObjectStore,
 ) *GetArtifactStatusHandler {
 	return &GetArtifactStatusHandler{baseHandler: newBaseHandler(repo, notebookAccessService), storage: storage}
 }

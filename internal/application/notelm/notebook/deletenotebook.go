@@ -5,13 +5,13 @@ import (
 	"log/slog"
 
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/cleanup"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
 	notebookentity "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/entity"
 	notebookrepo "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/repository"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
@@ -31,7 +31,7 @@ func NewDeleteNotebookHandler(
 	userRepo identrepo.UserRepository,
 	eventBus eventbus.Publisher,
 	cleaner *cleanup.Cleaner,
-	objectStore adapter.ObjectStore,
+	objectStore port.ObjectStore,
 ) *DeleteNotebookHandler {
 	h := &DeleteNotebookHandler{
 		baseHandler: newBaseHandler(notebookRepo, notebookAccessService, userRepo, objectStore).withObjectStore(objectStore),

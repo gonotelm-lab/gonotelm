@@ -19,11 +19,11 @@ import (
 
 	"github.com/gonotelm-lab/gonotelm/internal/application/worker/artifact/types"
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	artifactentity "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
 	workerentity "github.com/gonotelm-lab/gonotelm/internal/domain/worker/entity"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/text2audio"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgaudio "github.com/gonotelm-lab/gonotelm/pkg/audio/wav"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
@@ -77,8 +77,8 @@ type synthesizedLine struct {
 // audioStep 按口播稿逐句 TTS 并上传 OSS，写入 field2；不做整轨拼接。
 type audioStep struct {
 	text2audio     *text2audio.Text2AudioGateway
-	objectStore    adapter.ObjectStore
-	keyFactory     adapter.StoreKeyFactory
+	objectStore    port.ObjectStore
+	keyFactory     port.StoreKeyFactory
 	checkpoints    *types.CheckpointStore
 	downloadClient *http.Client
 

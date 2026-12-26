@@ -1,4 +1,4 @@
-package adapter
+package port
 
 import (
 	"context"

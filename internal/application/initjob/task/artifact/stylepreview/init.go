@@ -2,15 +2,15 @@ package stylepreview
 
 import (
 	"github.com/gonotelm-lab/gonotelm/internal/application/initjob/task/idregistry"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkginitjob "github.com/gonotelm-lab/gonotelm/pkg/initjob"
 )
 
 func NewSlidesStylePreviewInitTask(
 	repo artifactrepo.StylePreviewRepository,
-	objectStore adapter.ObjectStore,
-	keyFactory adapter.StoreKeyFactory,
+	objectStore port.ObjectStore,
+	keyFactory port.StoreKeyFactory,
 	assetsDir string,
 ) pkginitjob.Task {
 	return newTask(option{
@@ -26,8 +26,8 @@ func NewSlidesStylePreviewInitTask(
 
 func NewInfoGraphicStylePreviewInitTask(
 	repo artifactrepo.StylePreviewRepository,
-	objectStore adapter.ObjectStore,
-	keyFactory adapter.StoreKeyFactory,
+	objectStore port.ObjectStore,
+	keyFactory port.StoreKeyFactory,
 	assetsDir string,
 ) pkginitjob.Task {
 	return newTask(option{
@@ -43,8 +43,8 @@ func NewInfoGraphicStylePreviewInitTask(
 
 func NewVideoOverviewStylePreviewInitTask(
 	repo artifactrepo.StylePreviewRepository,
-	objectStore adapter.ObjectStore,
-	keyFactory adapter.StoreKeyFactory,
+	objectStore port.ObjectStore,
+	keyFactory port.StoreKeyFactory,
 	assetsDir string,
 ) pkginitjob.Task {
 	return newTask(option{

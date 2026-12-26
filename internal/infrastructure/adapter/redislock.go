@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 
 	"github.com/go-redsync/redsync/v4"
@@ -24,7 +24,7 @@ type redisDistributedLock struct {
 	locks map[string]*redsync.Mutex
 }
 
-func NewRedisDistributedLock(cli goredis.UniversalClient) adapter.DistributedLock {
+func NewRedisDistributedLock(cli goredis.UniversalClient) port.DistributedLock {
 	return &redisDistributedLock{
 		rs:     redsync.New(redsyncgoredis.NewPool(cli)),
 		cli:    cli,
@@ -33,7 +33,7 @@ func NewRedisDistributedLock(cli goredis.UniversalClient) adapter.DistributedLoc
 	}
 }
 
-var _ adapter.DistributedLock = &redisDistributedLock{}
+var _ port.DistributedLock = &redisDistributedLock{}
 
 func (l *redisDistributedLock) Lock(ctx context.Context, key string) error {
 	l.mu.Lock()
@@ -101,7 +101,7 @@ func (l *redisDistributedLock) WithLock(
 func (l *redisDistributedLock) WithLockWithRetry(
 	ctx context.Context,
 	key string,
-	spec adapter.RetrySpec,
+	spec port.RetrySpec,
 	fn func(ctx context.Context) error,
 ) error {
 	tries := spec.Tries

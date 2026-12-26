@@ -5,7 +5,6 @@ import (
 	"log/slog"
 	"sync"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	artifactentity "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
@@ -15,6 +14,7 @@ import (
 	sourcerepo "github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	pkgstring "github.com/gonotelm-lab/gonotelm/pkg/string"
@@ -52,7 +52,7 @@ type GenerateArtifactHandler struct {
 	flow                  flow.TaskClient
 	poller                Poller
 	eventBus              eventbus.Publisher
-	titleMaker            adapter.TitleMaker
+	titleMaker            port.TitleMaker
 }
 
 func NewGenerateArtifactHandler(
@@ -65,7 +65,7 @@ func NewGenerateArtifactHandler(
 	flowc flow.TaskClient,
 	poller Poller,
 	eventBus eventbus.Publisher,
-	titleMaker adapter.TitleMaker,
+	titleMaker port.TitleMaker,
 ) *GenerateArtifactHandler {
 	return &GenerateArtifactHandler{
 		notebookAccessService: notebookAccessService,

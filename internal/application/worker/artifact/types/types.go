@@ -3,7 +3,6 @@ package types
 import (
 	"context"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	artifactentity "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
@@ -14,6 +13,7 @@ import (
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/text2audio"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/text2image"
 	infrasandbox "github.com/gonotelm-lab/gonotelm/internal/infrastructure/sandbox"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/pipeline"
 )
 
@@ -54,9 +54,9 @@ type WorkerDeps struct {
 	Text2Audio           *text2audio.Text2AudioGateway
 	Sandbox              *infrasandbox.Gateway
 	SandboxRepository    sandboxrepo.Repository
-	DistLock             adapter.DistributedLock
-	ObjectStorage        adapter.ObjectStore
-	KeyFactory           adapter.StoreKeyFactory
+	DistLock             port.DistributedLock
+	ObjectStorage        port.ObjectStore
+	KeyFactory           port.StoreKeyFactory
 	CheckpointRepository workerrepo.CheckpointRepository
 	ArtifactRepo         artifactrepo.Repository
 }

@@ -3,7 +3,6 @@ package notebook
 import (
 	"context"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	favouriterepo "github.com/gonotelm-lab/gonotelm/internal/domain/favourite/repository"
 	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
@@ -12,6 +11,7 @@ import (
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
 	pinerrors "github.com/gonotelm-lab/gonotelm/internal/domain/pin/errors"
 	pinrepo "github.com/gonotelm-lab/gonotelm/internal/domain/pin/repository"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	pkgerr "github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
@@ -26,7 +26,7 @@ func NewGetNotebookHandler(
 	notebookRepo notebookrepo.Repository,
 	notebookAccessService *notebookservice.AccessService,
 	userRepo identrepo.UserRepository,
-	objectStore adapter.ObjectPublicURLer,
+	objectStore port.ObjectPublicURLer,
 	pinRepo pinrepo.Repository,
 	favouriteRepo favouriterepo.Repository,
 ) *GetNotebookHandler {

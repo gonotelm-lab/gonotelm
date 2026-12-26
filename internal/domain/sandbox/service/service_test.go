@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/sandbox/entity"
 	sandboxerrors "github.com/gonotelm-lab/gonotelm/internal/domain/sandbox/errors"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgerr "github.com/gonotelm-lab/gonotelm/pkg/errors"
 
 	"github.com/stretchr/testify/require"
@@ -189,7 +189,7 @@ func (l *recordingLock) WithLock(
 func (l *recordingLock) WithLockWithRetry(
 	ctx context.Context,
 	key string,
-	_ adapter.RetrySpec,
+	_ port.RetrySpec,
 	fn func(context.Context) error,
 ) error {
 	return l.WithLock(ctx, key, fn)

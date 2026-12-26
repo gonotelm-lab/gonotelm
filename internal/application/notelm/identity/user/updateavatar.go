@@ -5,10 +5,10 @@ import (
 	"log/slog"
 
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/storekey"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/identity/entity"
 	identerr "github.com/gonotelm-lab/gonotelm/internal/domain/identity/errors"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	pkgimage "github.com/gonotelm-lab/gonotelm/pkg/image"
@@ -16,15 +16,15 @@ import (
 
 type UpdateAvatarHandler struct {
 	userRepo         repository.UserRepository
-	objectStore      adapter.ObjectStore
+	objectStore      port.ObjectStore
 	storeKeyResolver *storekey.Resolver
-	keyFactory       adapter.StoreKeyFactory
+	keyFactory       port.StoreKeyFactory
 }
 
 func NewUpdateAvatarHandler(
 	userRepo repository.UserRepository,
-	objectStore adapter.ObjectStore,
-	keyFactory adapter.StoreKeyFactory,
+	objectStore port.ObjectStore,
+	keyFactory port.StoreKeyFactory,
 ) *UpdateAvatarHandler {
 	return &UpdateAvatarHandler{
 		userRepo:         userRepo,

@@ -7,7 +7,6 @@ import (
 	"log/slog"
 
 	confshared "github.com/gonotelm-lab/gonotelm/internal/conf/shared"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	infraadapter "github.com/gonotelm-lab/gonotelm/internal/infrastructure/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/cache"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/cache/redis"
@@ -30,6 +29,7 @@ import (
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/storage/minio"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/vectordb"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/vectordb/milvus"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 
 	embedcache "github.com/cloudwego/eino-ext/components/embedding/cache"
 	einoembed "github.com/cloudwego/eino/components/embedding"
@@ -44,8 +44,8 @@ type Infra struct {
 	MessageQueue           *mq.MessageQueue
 	Storage                storage.Storage
 	PublicStorage          storage.PublicReadStorage
-	ObjectStore            adapter.ObjectStore
-	KeyFactory             adapter.StoreKeyFactory
+	ObjectStore            port.ObjectStore
+	KeyFactory             port.StoreKeyFactory
 	LLMGateway             *llmchat.Gateway
 	LLMBillingMeter        llmchatbilling.Meter
 	EmbeddingGateway       *embedding.EmbeddingGateway
@@ -56,7 +56,7 @@ type Infra struct {
 	Text2Image             *text2image.Text2ImageGateway
 	Text2Audio             *text2audio.Text2AudioGateway
 	SandboxGateway         *sandbox.Gateway
-	DistLock               adapter.DistributedLock
+	DistLock               port.DistributedLock
 	Redis                  redisv9.UniversalClient
 
 	closers []io.Closer

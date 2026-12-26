@@ -9,7 +9,7 @@ import (
 	"github.com/gonotelm-lab/gonotelm/pkg/mail"
 )
 
-// recordingMailer 充当通用的 core/adapter.Mailer，只记录渲染结果
+// recordingMailer 充当通用的 port.Mailer，只记录渲染结果
 type recordingMailer struct {
 	sent []mail.Message
 	err  error

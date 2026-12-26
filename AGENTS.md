@@ -9,12 +9,13 @@ Go with a clean/layered architecture. Hertz (HTTP), PostgreSQL, Redis, Milvus (v
 Dependencies point inward, toward `core`:
 
 ```
-cmd → bootstrap → interfaces → application → domain → core
-                        ↘ infrastructure ↗        pkg (standalone; internal/ never imports it)
+cmd → bootstrap → interfaces → application → domain → port → core
+                        ↘ infrastructure ↗         pkg (standalone; internal/ never imports it)
 ```
 
 - `internal/core` imports no other internal package.
-- `internal/domain/<domain>` imports only `core` and `pkg` — never `infrastructure`, `application`, or `interfaces`.
+- `internal/port` holds only capability interface definitions; it imports only `core` and `pkg`.
+- `internal/domain/<domain>` imports only `core`, `port`, and `pkg` — never `infrastructure`, `application`, or `interfaces`.
 - `pkg/` never imports `internal/`.
 - Infrastructure appears only in `application`, `interfaces`, and `bootstrap`.
 
@@ -33,7 +34,7 @@ internal/
     entity/               entity base Base: Id / times / deleted / buffered domain events (AddEvent, PullEvents)
     valobj/               value objects: Id, Uid, Time, StoreKey
     event/                Event interface and Category (inprocess | interprocess)
-    adapter/              ports to outside capabilities: ObjectStore, Summarizer, TitleMaker, ImageInterpreter, DistributedLock
+  port/                   capability port interfaces only: ObjectStore, Summarizer, TitleMaker, ImageInterpreter, DistributedLock, Mailer, PasswordHasher
   domain/<domain>/        pure business logic; domains = artifact, chat, favourite, identity, notebook, pin, sandbox, source, worker
     entity/ vo/           aggregates and value objects; constructors validate (NewNotebook returns error), mutations call AddEvent
     repository/           interfaces and PageListSpec only — implementations always live in infrastructure
@@ -56,7 +57,7 @@ internal/
     llm/                  chat, embedding, rerank, text2audio, text2image clients
     sandbox/              OpenSandbox execution environment (used by slides / video generation)
     flow/                 long-task queue client (Submit / Get / Cancel)
-    adapter/              implementations of the core/adapter ports (object storage, summarizer, title, image interpretation, distributed lock)
+    adapter/              implementations of the port interfaces (object storage, summarizer, title, image interpretation, distributed lock, mailer, password)
     eventbus/             routes by event.Category(): inprocess dispatches locally, interprocess goes to MQ; CompositeEventBus is the single publish entry point
   interfaces/             delivery layer
     api/notelm/           composition root: builds Hertz, mounts /api/v1 groups, delegates to one sub-package per domain

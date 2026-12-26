@@ -4,12 +4,12 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/entity"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/entity/vo"
 	domainerr "github.com/gonotelm-lab/gonotelm/internal/domain/source/errors"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/service/index/convertdoc"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	pkgstring "github.com/gonotelm-lab/gonotelm/pkg/string"
 	"github.com/gonotelm-lab/gonotelm/pkg/token"
@@ -23,7 +23,7 @@ const (
 
 type Service struct {
 	sourceConverters map[vo.SourceKind]convertdoc.Handler
-	objectStorage    adapter.ObjectGetter
+	objectStorage    port.ObjectGetter
 	sourceDocRepo    repository.SourceDocRepository
 }
 
@@ -35,9 +35,9 @@ type ServiceConfig struct {
 
 func New(
 	c ServiceConfig,
-	objectStorage adapter.ObjectGetter,
+	objectStorage port.ObjectGetter,
 	sourceDocRepo repository.SourceDocRepository,
-	imageInterpreter adapter.ImageInterpreter,
+	imageInterpreter port.ImageInterpreter,
 ) *Service {
 	if c.DefaultChunkSize <= 0 {
 		c.DefaultChunkSize = defaultChunkSize

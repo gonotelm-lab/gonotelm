@@ -8,8 +8,8 @@ import (
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 
 	einoschema "github.com/cloudwego/eino/schema"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/chat"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 )
 
 const summarizePromptTemplate = `
@@ -38,7 +38,7 @@ type SummarizerImpl struct {
 	llm      *chat.Gateway
 }
 
-func NewSummarizer(gw *chat.Gateway, provider chat.Provider, model string) adapter.Summarizer {
+func NewSummarizer(gw *chat.Gateway, provider chat.Provider, model string) port.Summarizer {
 	return &SummarizerImpl{
 		provider: provider,
 		model:    model,
@@ -49,9 +49,9 @@ func NewSummarizer(gw *chat.Gateway, provider chat.Provider, model string) adapt
 func (s *SummarizerImpl) Summarize(
 	ctx context.Context,
 	text string,
-	opts ...adapter.SummarizeOption,
+	opts ...port.SummarizeOption,
 ) (string, error) {
-	opt := adapter.SummarizeOptionImpl{
+	opt := port.SummarizeOptionImpl{
 		MinWord: defaultMinWord,
 		MaxWord: defaultMaxWord,
 	}

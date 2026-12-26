@@ -3,11 +3,11 @@ package favourite
 import (
 	"context"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/favourite/entity"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/favourite/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/favourite/service"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
@@ -15,13 +15,13 @@ import (
 type CreateFavouriteHandler struct {
 	*baseHandler
 	favouriteService *service.Service
-	distLock         adapter.DistributedLock
+	distLock         port.DistributedLock
 }
 
 func NewCreateFavouriteHandler(
 	favouriteRepo repository.Repository,
 	favouriteService *service.Service,
-	distLock adapter.DistributedLock,
+	distLock port.DistributedLock,
 ) *CreateFavouriteHandler {
 	return &CreateFavouriteHandler{
 		baseHandler:      newBaseHandler(favouriteRepo),
@@ -42,7 +42,7 @@ func (h *CreateFavouriteHandler) Handle(ctx context.Context, name string) (*Favo
 	err := h.distLock.WithLockWithRetry(
 		ctx,
 		userFavouriteLockKey(actor),
-		adapter.DefaultRetrySpec,
+		port.DefaultRetrySpec,
 		h.doHandle(actor, name, &view),
 	)
 	if err != nil {

@@ -3,7 +3,6 @@ package favourite
 import (
 	"context"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/favourite/entity"
 	favouriteerrors "github.com/gonotelm-lab/gonotelm/internal/domain/favourite/errors"
@@ -11,6 +10,7 @@ import (
 	"github.com/gonotelm-lab/gonotelm/internal/domain/favourite/service"
 	notebookerrors "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/errors"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
@@ -20,7 +20,7 @@ type AddNotebookHandler struct {
 	favouriteNotebookRepo repository.NotebookRepository
 	favouriteService      *service.Service
 	notebookAccessService *notebookservice.AccessService
-	distLock              adapter.DistributedLock
+	distLock              port.DistributedLock
 }
 
 func NewAddNotebookHandler(
@@ -28,7 +28,7 @@ func NewAddNotebookHandler(
 	favouriteNotebookRepo repository.NotebookRepository,
 	favouriteService *service.Service,
 	notebookAccessService *notebookservice.AccessService,
-	distLock adapter.DistributedLock,
+	distLock port.DistributedLock,
 ) *AddNotebookHandler {
 	return &AddNotebookHandler{
 		baseHandler:           newBaseHandler(favouriteRepo),
@@ -71,7 +71,7 @@ func (h *AddNotebookHandler) Handle(
 	return h.distLock.WithLockWithRetry(
 		ctx,
 		userFavouriteLockKey(actor),
-		adapter.DefaultRetrySpec,
+		port.DefaultRetrySpec,
 		h.doHandle(fav, notebookId),
 	)
 }

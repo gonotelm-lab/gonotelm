@@ -9,7 +9,6 @@ import (
 
 	"github.com/bytedance/sonic"
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/contract"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/event"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	artifactentity "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
@@ -17,6 +16,7 @@ import (
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -106,17 +106,17 @@ type syncTestStorage struct {
 	calls       int
 }
 
-func (s *syncTestStorage) GetObject(context.Context, valobj.StoreKey) ([]byte, *adapter.ObjectInfo, error) {
+func (s *syncTestStorage) GetObject(context.Context, valobj.StoreKey) ([]byte, *port.ObjectInfo, error) {
 	return nil, nil, nil
 }
-func (s *syncTestStorage) GetPartialObject(context.Context, valobj.StoreKey, int64, int64) ([]byte, *adapter.ObjectInfo, error) {
+func (s *syncTestStorage) GetPartialObject(context.Context, valobj.StoreKey, int64, int64) ([]byte, *port.ObjectInfo, error) {
 	return nil, nil, nil
 }
 func (s *syncTestStorage) Upload(context.Context, valobj.StoreKey, []byte, string) error { return nil }
 func (s *syncTestStorage) UploadReader(context.Context, valobj.StoreKey, string, io.Reader) error {
 	return nil
 }
-func (s *syncTestStorage) PresignUpload(context.Context, valobj.StoreKey, *adapter.UploadOptions) (*adapter.PresignUploadResult, error) {
+func (s *syncTestStorage) PresignUpload(context.Context, valobj.StoreKey, *port.UploadOptions) (*port.PresignUploadResult, error) {
 	return nil, nil
 }
 func (s *syncTestStorage) DeleteObject(context.Context, valobj.StoreKey) error { return nil }
@@ -136,7 +136,7 @@ func (s *syncTestStorage) CheckExist(context.Context, valobj.StoreKey) (bool, er
 	return false, nil
 }
 
-var _ adapter.ObjectStore = &syncTestStorage{}
+var _ port.ObjectStore = &syncTestStorage{}
 
 type syncTestFlow struct {
 	mu     sync.Mutex

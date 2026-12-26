@@ -12,7 +12,6 @@ import (
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/cleanup"
 	bootshared "github.com/gonotelm-lab/gonotelm/internal/bootstrap/shared"
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
-	coreadapter "github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	favouriteservice "github.com/gonotelm-lab/gonotelm/internal/domain/favourite/service"
 	identityservice "github.com/gonotelm-lab/gonotelm/internal/domain/identity/service"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
@@ -24,6 +23,7 @@ import (
 	notelmapi "github.com/gonotelm-lab/gonotelm/internal/interfaces/api/notelm"
 	eventnotelm "github.com/gonotelm-lab/gonotelm/internal/interfaces/event/notelm"
 	notelmrpc "github.com/gonotelm-lab/gonotelm/internal/interfaces/grpc/notelm"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/httpclient"
 	"github.com/gonotelm-lab/gonotelm/pkg/mail"
 	maillog "github.com/gonotelm-lab/gonotelm/pkg/mail/log"
@@ -336,7 +336,7 @@ func (s *syncerCloser) Close() error {
 }
 
 // newMailer 构造事务性邮件 sender，构造失败则用 log sender，不阻塞启动
-func newMailer(ctx context.Context, cfg conf.MailerConfig) coreadapter.Mailer {
+func newMailer(ctx context.Context, cfg conf.MailerConfig) port.Mailer {
 	return adapter.NewMailer(newMailSender(ctx, cfg))
 }
 

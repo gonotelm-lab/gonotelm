@@ -3,12 +3,12 @@ package notebook
 import (
 	"context"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
 	notebookentity "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/entity"
 	notebookrepo "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/repository"
 	pinrepo "github.com/gonotelm-lab/gonotelm/internal/domain/pin/repository"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
@@ -46,7 +46,7 @@ func NewListNotebooksHandler(
 	notebookRepo notebookrepo.Repository,
 	pinRepo pinrepo.Repository,
 	userRepo identrepo.UserRepository,
-	objectStore adapter.ObjectPublicURLer,
+	objectStore port.ObjectPublicURLer,
 ) *ListNotebooksHandler {
 	return &ListNotebooksHandler{
 		baseHandler:  newBaseHandler(notebookRepo, nil, userRepo, objectStore),

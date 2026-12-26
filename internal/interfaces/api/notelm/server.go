@@ -10,7 +10,6 @@ import (
 	chatsuggest "github.com/gonotelm-lab/gonotelm/internal/application/notelm/chat/suggestion"
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/cleanup"
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
 	chatrepo "github.com/gonotelm-lab/gonotelm/internal/domain/chat/repository"
 	favouriterepo "github.com/gonotelm-lab/gonotelm/internal/domain/favourite/repository"
@@ -34,6 +33,7 @@ import (
 	studioapi "github.com/gonotelm-lab/gonotelm/internal/interfaces/api/notelm/studio"
 	userapi "github.com/gonotelm-lab/gonotelm/internal/interfaces/api/notelm/user"
 	"github.com/gonotelm-lab/gonotelm/internal/interfaces/api/notelm/webhook"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/http"
 	"github.com/gonotelm-lab/gonotelm/pkg/http/middleware"
 )
@@ -51,8 +51,8 @@ type ServerDeps struct {
 	FavouriteService       *favouriteservice.Service
 	NotebookAccessService  *notebookservice.AccessService
 	SourceRepo             sourcerepo.Repository
-	ObjectStore            adapter.ObjectStore
-	KeyFactory             adapter.StoreKeyFactory
+	ObjectStore            port.ObjectStore
+	KeyFactory             port.StoreKeyFactory
 	SourceDocRepo          sourcerepo.SourceDocRepository
 	ArtifactRepo           artifactrepo.Repository
 	StylePreviewRepo       artifactrepo.StylePreviewRepository
@@ -75,8 +75,8 @@ type ServerDeps struct {
 	EventBus                  eventbus.Publisher
 	WaitGroup                 *sync.WaitGroup
 	LLMGateway                *llmchat.Gateway
-	DistLock                  adapter.DistributedLock
-	Summarizer                adapter.Summarizer
+	DistLock                  port.DistributedLock
+	Summarizer                port.Summarizer
 	NotebookAIDescriptionRepo notebookrepo.AIDescriptionRepository
 
 	FlowClient flow.TaskClient
@@ -84,7 +84,7 @@ type ServerDeps struct {
 
 	Cleaner *cleanup.Cleaner
 
-	TitleMaker adapter.TitleMaker
+	TitleMaker port.TitleMaker
 }
 
 // Server HTTP 服务本体：只持有各功能域子 Server

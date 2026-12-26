@@ -2,12 +2,12 @@ package favourite
 
 import (
 	favouriteapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/favourite"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	favouriterepo "github.com/gonotelm-lab/gonotelm/internal/domain/favourite/repository"
 	favouriteservice "github.com/gonotelm-lab/gonotelm/internal/domain/favourite/service"
 	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
 	notebookrepo "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/repository"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 )
 
 type Deps struct {
@@ -17,8 +17,8 @@ type Deps struct {
 	NotebookRepo          notebookrepo.Repository
 	NotebookAccessService *notebookservice.AccessService
 	UserRepo              identrepo.UserRepository
-	ObjectStore           adapter.ObjectPublicURLer
-	DistLock              adapter.DistributedLock
+	ObjectStore           port.ObjectPublicURLer
+	DistLock              port.DistributedLock
 }
 
 type Server struct {

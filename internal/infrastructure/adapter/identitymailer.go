@@ -3,15 +3,15 @@ package adapter
 import (
 	"context"
 
-	coreadapter "github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
 // IdentityMailer 实现身份域的两类事务邮件端口：注册发验证码，找回密码发链接
-// 选模板、定主题、派生幂等键是业务形态，真正的发送交给通用的 core/adapter.Mailer
+// 选模板、定主题、派生幂等键是业务形态，真正的发送交给通用的 port.Mailer
 type IdentityMailer struct {
-	mailer coreadapter.Mailer
+	mailer port.Mailer
 }
 
 var (
@@ -19,7 +19,7 @@ var (
 	_ identrepo.PasswordResetMailer     = (*IdentityMailer)(nil)
 )
 
-func NewIdentityMailer(mailer coreadapter.Mailer) *IdentityMailer {
+func NewIdentityMailer(mailer port.Mailer) *IdentityMailer {
 	return &IdentityMailer{mailer: mailer}
 }
 

@@ -5,7 +5,6 @@ import (
 	stderrors "errors"
 	"log/slog"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	artifactentity "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
 	artifacterrors "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/errors"
@@ -16,6 +15,7 @@ import (
 	sourceentity "github.com/gonotelm-lab/gonotelm/internal/domain/source/entity"
 	sourceerr "github.com/gonotelm-lab/gonotelm/internal/domain/source/errors"
 	sourcerepo "github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
@@ -26,7 +26,7 @@ type sweeper struct {
 	artifactRepo  artifactrepo.Repository
 	sourceDocRepo sourcerepo.SourceDocRepository
 	pinRepo       pinrepo.Repository
-	objectStore   adapter.ObjectStore
+	objectStore   port.ObjectStore
 }
 
 func newSweeper(
@@ -35,7 +35,7 @@ func newSweeper(
 	artifactRepo artifactrepo.Repository,
 	sourceDocRepo sourcerepo.SourceDocRepository,
 	pinRepo pinrepo.Repository,
-	objectStore adapter.ObjectStore,
+	objectStore port.ObjectStore,
 ) *sweeper {
 	return &sweeper{
 		sourceRepo:    sourceRepo,

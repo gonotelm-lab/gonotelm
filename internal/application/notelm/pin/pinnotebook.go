@@ -4,13 +4,13 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
 	pinentity "github.com/gonotelm-lab/gonotelm/internal/domain/pin/entity"
 	pinerrors "github.com/gonotelm-lab/gonotelm/internal/domain/pin/errors"
 	pinrepo "github.com/gonotelm-lab/gonotelm/internal/domain/pin/repository"
 	pinservice "github.com/gonotelm-lab/gonotelm/internal/domain/pin/service"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
@@ -23,14 +23,14 @@ type PinNotebookHandler struct {
 	*scopeResolver
 	pinRepo    pinrepo.Repository
 	pinService *pinservice.Service
-	distLock   adapter.DistributedLock
+	distLock   port.DistributedLock
 }
 
 func NewPinNotebookHandler(
 	accessService *notebookservice.AccessService,
 	pinRepo pinrepo.Repository,
 	pinService *pinservice.Service,
-	distLock adapter.DistributedLock,
+	distLock port.DistributedLock,
 ) *PinNotebookHandler {
 	return &PinNotebookHandler{
 		scopeResolver: &scopeResolver{accessService: accessService},
@@ -67,7 +67,7 @@ func (h *PinNotebookHandler) Handle(ctx context.Context, notebookId valobj.Id) (
 	err := h.distLock.WithLockWithRetry(
 		ctx,
 		userPinLockKey(actor),
-		adapter.DefaultRetrySpec,
+		port.DefaultRetrySpec,
 		h.handlePin(actor, notebookId, &result),
 	)
 	if err != nil {

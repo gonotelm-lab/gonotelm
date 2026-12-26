@@ -1,4 +1,4 @@
-package adapter
+package port
 
 import (
 	"context"
@@ -18,31 +18,31 @@ type SummarizeOptionImpl struct {
 
 type SummarizeOption func(o *SummarizeOptionImpl)
 
-func WithProvider(provider string) SummarizeOption {
+func WithSummarizeProvider(provider string) SummarizeOption {
 	return func(o *SummarizeOptionImpl) {
 		o.Provider = provider
 	}
 }
 
-func WithModel(model string) SummarizeOption {
+func WithSummarizeModel(model string) SummarizeOption {
 	return func(o *SummarizeOptionImpl) {
 		o.Model = model
 	}
 }
 
-func WithMinWord(minWord int) SummarizeOption {
+func WithSummarizeMinWord(minWord int) SummarizeOption {
 	return func(o *SummarizeOptionImpl) {
 		o.MinWord = minWord
 	}
 }
 
-func WithMaxWord(maxWord int) SummarizeOption {
+func WithSummarizeMaxWord(maxWord int) SummarizeOption {
 	return func(o *SummarizeOptionImpl) {
 		o.MaxWord = maxWord
 	}
 }
 
-func WithPrompt(prompt string) SummarizeOption {
+func WithSummarizePrompt(prompt string) SummarizeOption {
 	return func(o *SummarizeOptionImpl) {
 		o.Prompt = prompt
 	}

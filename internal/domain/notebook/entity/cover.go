@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	coreadapter "github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	notebookerrors "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/errors"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkguuid "github.com/gonotelm-lab/gonotelm/pkg/uuid"
 
 	"github.com/gabriel-vasile/mimetype"
@@ -78,7 +78,7 @@ func CheckCoverKey(key valobj.StoreKey) error {
 }
 
 // GenerateCoverKey 生成一个新的封面key 公有读
-func (n *Notebook) GenerateCoverKey(keyFactory coreadapter.StoreKeyFactory) (valobj.StoreKey, error) {
+func (n *Notebook) GenerateCoverKey(keyFactory port.StoreKeyFactory) (valobj.StoreKey, error) {
 	token, err := pkguuid.NewRandomURLToken(8)
 	if err != nil {
 		return valobj.StoreKey{}, err
@@ -89,7 +89,7 @@ func (n *Notebook) GenerateCoverKey(keyFactory coreadapter.StoreKeyFactory) (val
 
 // BeginCoverFlow 幂等下发封面storeKey
 // 如果已经存在申请过的storeKey但是没有完成上传确认 会复用这个storeKey
-func (n *Notebook) BeginCoverFlow(keyFactory coreadapter.StoreKeyFactory) (valobj.StoreKey, bool, error) {
+func (n *Notebook) BeginCoverFlow(keyFactory port.StoreKeyFactory) (valobj.StoreKey, bool, error) {
 	// 已有在途cover 直接返回
 	if n.PendingCover.Valid() {
 		return n.PendingCover, false, nil

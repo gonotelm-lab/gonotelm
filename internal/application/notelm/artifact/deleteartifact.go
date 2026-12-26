@@ -5,19 +5,19 @@ import (
 	"log/slog"
 
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/cleanup"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	artifactentity "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
 type DeleteArtifactHandler struct {
 	*baseHandler
 	flowc   flow.TaskClient
-	storage adapter.ObjectStore
+	storage port.ObjectStore
 	cleaner *cleanup.Cleaner
 }
 
@@ -27,7 +27,7 @@ func NewDeleteArtifactHandler(
 	repo artifactrepo.Repository,
 	notebookAccessService *notebookservice.AccessService,
 	flowc flow.TaskClient,
-	storage adapter.ObjectStore,
+	storage port.ObjectStore,
 	cleaner *cleanup.Cleaner,
 ) *DeleteArtifactHandler {
 	return &DeleteArtifactHandler{

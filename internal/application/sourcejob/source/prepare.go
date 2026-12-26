@@ -6,7 +6,6 @@ import (
 	"runtime/debug"
 	"strings"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	notebookrepo "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/entity"
@@ -16,6 +15,7 @@ import (
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/service/index"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/service/index/convertdoc"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/batch"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
@@ -31,22 +31,22 @@ type PrepareSourceHandler struct {
 	sourceRepo         sourcerepo.Repository
 	notebookRepo       notebookrepo.Repository
 	sourceIndexService *index.Service
-	objectStore        adapter.ObjectStore
-	keyFactory         adapter.StoreKeyFactory
+	objectStore        port.ObjectStore
+	keyFactory         port.StoreKeyFactory
 	sourceDocRepo      sourcerepo.SourceDocRepository
-	summarizer         adapter.Summarizer
+	summarizer         port.Summarizer
 	eventBus           eventbus.Publisher
 }
 
 func NewPrepareSourceHandler(
 	sourceRepo sourcerepo.Repository,
 	notebookRepo notebookrepo.Repository,
-	objectStore adapter.ObjectStore,
-	keyFactory adapter.StoreKeyFactory,
+	objectStore port.ObjectStore,
+	keyFactory port.StoreKeyFactory,
 	sourceDocRepo sourcerepo.SourceDocRepository,
-	summarizer adapter.Summarizer,
+	summarizer port.Summarizer,
 	eventBus eventbus.Publisher,
-	imageInterpreter adapter.ImageInterpreter,
+	imageInterpreter port.ImageInterpreter,
 ) *PrepareSourceHandler {
 	return &PrepareSourceHandler{
 		sourceRepo:   sourceRepo,

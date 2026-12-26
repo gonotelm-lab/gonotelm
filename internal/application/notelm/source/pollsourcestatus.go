@@ -4,26 +4,26 @@ import (
 	"context"
 
 	"github.com/gabriel-vasile/mimetype"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/entity"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/entity/vo"
 	repo "github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
 type PollSourceStatusHandler struct {
 	*baseHandler
-	objectStore adapter.ObjectStore
+	objectStore port.ObjectStore
 	eventBus    eventbus.Publisher
 }
 
 func NewPollSourceStatusHandler(
 	sourceRepo repo.Repository,
 	notebookAccessService *notebookservice.AccessService,
-	objectStore adapter.ObjectStore,
+	objectStore port.ObjectStore,
 	eventBus eventbus.Publisher,
 ) *PollSourceStatusHandler {
 	return &PollSourceStatusHandler{
@@ -78,7 +78,7 @@ func (h *PollSourceStatusHandler) pollFileSourceStatus(
 	partial, objectInfo, err := h.objectStore.GetPartialObject(ctx, fileContent.StoreKey, 0, 3072)
 	if err != nil {
 		uploaded = false
-		if !errors.Is(err, adapter.ErrObjectNotFound) {
+		if !errors.Is(err, port.ErrObjectNotFound) {
 			return "", errors.WithMessagef(err, "check file exist failed, store_key=%s", fileContent.StoreKey.String())
 		}
 	}

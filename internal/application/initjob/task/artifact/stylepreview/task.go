@@ -10,10 +10,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
 	artifacterrors "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/errors"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgerrors "github.com/gonotelm-lab/gonotelm/pkg/errors"
 	pkginitjob "github.com/gonotelm-lab/gonotelm/pkg/initjob"
 	"github.com/gonotelm-lab/gonotelm/pkg/uuid"
@@ -25,8 +25,8 @@ type option struct {
 	Provider    Provider
 
 	Repo        artifactrepo.StylePreviewRepository
-	ObjectStore adapter.ObjectStore
-	KeyFactory  adapter.StoreKeyFactory
+	ObjectStore port.ObjectStore
+	KeyFactory  port.StoreKeyFactory
 	AssetsDir   string
 }
 

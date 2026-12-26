@@ -12,11 +12,11 @@ import (
 	"time"
 
 	"github.com/gabriel-vasile/mimetype"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/identity/entity"
 	domainerr "github.com/gonotelm-lab/gonotelm/internal/domain/identity/errors"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	"github.com/gonotelm-lab/gonotelm/pkg/httpclient"
 )
@@ -29,20 +29,20 @@ const (
 type UserService struct {
 	userRepo     repository.UserRepository
 	identityRepo repository.UserIdentityRepository
-	distLock     adapter.DistributedLock
-	keyFactory   adapter.StoreKeyFactory
-	objectStore  adapter.ObjectStore
-	hasher       adapter.PasswordHasher
+	distLock     port.DistributedLock
+	keyFactory   port.StoreKeyFactory
+	objectStore  port.ObjectStore
+	hasher       port.PasswordHasher
 	httpClient   *http.Client
 }
 
 func NewUserService(
 	userRepo repository.UserRepository,
 	identityRepo repository.UserIdentityRepository,
-	distLock adapter.DistributedLock,
-	keyFactory adapter.StoreKeyFactory,
-	objectStore adapter.ObjectStore,
-	hasher adapter.PasswordHasher,
+	distLock port.DistributedLock,
+	keyFactory port.StoreKeyFactory,
+	objectStore port.ObjectStore,
+	hasher port.PasswordHasher,
 ) *UserService {
 	return &UserService{
 		userRepo:     userRepo,

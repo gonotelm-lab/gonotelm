@@ -8,11 +8,11 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/entity"
 	domainerr "github.com/gonotelm-lab/gonotelm/internal/domain/source/errors"
 	sourcerepo "github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	"github.com/gonotelm-lab/gonotelm/pkg/log"
 	"github.com/gonotelm-lab/gonotelm/pkg/uuid"
@@ -25,7 +25,7 @@ import (
 type Service struct {
 	config        Config
 	soruceRepo    sourcerepo.Repository
-	objectStore   adapter.ObjectStore
+	objectStore   port.ObjectStore
 	sourceDocRepo sourcerepo.SourceDocRepository
 
 	cache *bigcache.BigCache
@@ -48,7 +48,7 @@ func (c *Config) normalize() {
 func NewService(
 	config Config,
 	soruceRepo sourcerepo.Repository,
-	objectStore adapter.ObjectStore,
+	objectStore port.ObjectStore,
 	sourceDocRepo sourcerepo.SourceDocRepository,
 ) *Service {
 	config.normalize()

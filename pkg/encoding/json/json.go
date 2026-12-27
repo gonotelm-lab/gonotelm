@@ -209,7 +209,6 @@ func allowedJSONFields(v any) (map[string]struct{}, bool) {
 
 func collectAllowedFields(t reflect.Type, allowed map[string]struct{}) {
 	for field := range t.Fields() {
-		field := field
 
 		if field.PkgPath != "" && !field.Anonymous {
 			// unexported non-anonymous field

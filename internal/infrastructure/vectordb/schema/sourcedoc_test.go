@@ -13,12 +13,12 @@ func TestSourceDocGetInt64Meta(t *testing.T) {
 		want  *int64
 		ok    bool
 	}{
-		{name: "int64", value: int64(7), want: int64Ptr(7), ok: true},
-		{name: "float64 integral", value: float64(9), want: int64Ptr(9), ok: true},
-		{name: "json number int", value: json.Number("11"), want: int64Ptr(11), ok: true},
-		{name: "json number float integral", value: json.Number("13.0"), want: int64Ptr(13), ok: true},
-		{name: "float64 fraction", value: float64(2.5), want: int64Ptr(2), ok: true},
-		{name: "string number", value: "15", want: int64Ptr(15), ok: true},
+		{name: "int64", value: int64(7), want: new(int64(7)), ok: true},
+		{name: "float64 integral", value: float64(9), want: new(int64(9)), ok: true},
+		{name: "json number int", value: json.Number("11"), want: new(int64(11)), ok: true},
+		{name: "json number float integral", value: json.Number("13.0"), want: new(int64(13)), ok: true},
+		{name: "float64 fraction", value: float64(2.5), want: new(int64(2)), ok: true},
+		{name: "string number", value: "15", want: new(int64(15)), ok: true},
 		{name: "nan", value: math.NaN(), want: nil, ok: true},
 	}
 
@@ -34,11 +34,6 @@ func TestSourceDocGetInt64Meta(t *testing.T) {
 			}
 		})
 	}
-}
-
-//go:fix inline
-func int64Ptr(v int64) *int64 {
-	return new(v)
 }
 
 func TestSourceDocGetFloat64Meta(t *testing.T) {

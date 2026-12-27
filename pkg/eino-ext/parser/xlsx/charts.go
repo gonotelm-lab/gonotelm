@@ -144,7 +144,7 @@ func writeOneChart(b *strings.Builder, c extractedChart) {
 			continue
 		}
 		b.WriteString("| Category | Value |\n| --- | --- |\n")
-		for i := 0; i < n; i++ {
+		for i := range n {
 			cat := ""
 			if i < len(ser.Categories) {
 				cat = ser.Categories[i]

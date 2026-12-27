@@ -20,7 +20,6 @@ func getFields(v any, keep func(v string) bool) (string, []string) {
 	}
 
 	for field := range val.Fields() {
-		field := field
 		if field.PkgPath != "" {
 			continue
 		}

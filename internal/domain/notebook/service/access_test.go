@@ -88,13 +88,13 @@ func TestAccessServiceResolve(t *testing.T) {
 		expectRole vo.Role
 	}{
 		{"owner", vo.VisibilityRestricted, nil, ownerId, vo.RoleOwner},
-		{"collaborator", vo.VisibilityRestricted, rolePtr(vo.RoleCollaborator), otherId, vo.RoleCollaborator},
-		{"viewer", vo.VisibilityRestricted, rolePtr(vo.RoleViewer), otherId, vo.RoleViewer},
+		{"collaborator", vo.VisibilityRestricted, new(vo.RoleCollaborator), otherId, vo.RoleCollaborator},
+		{"viewer", vo.VisibilityRestricted, new(vo.RoleViewer), otherId, vo.RoleViewer},
 		{"public viewer", vo.VisibilityPublic, nil, otherId, vo.RoleViewer},
 		{"restricted none", vo.VisibilityRestricted, nil, otherId, vo.RoleNone},
 		{"empty visibility none", "", nil, otherId, vo.RoleNone},
-		{"empty role falls through", vo.VisibilityRestricted, rolePtr(""), otherId, vo.RoleNone},
-		{"invalid role falls through", vo.VisibilityPublic, rolePtr("invalid"), otherId, vo.RoleViewer},
+		{"empty role falls through", vo.VisibilityRestricted, new(vo.Role("")), otherId, vo.RoleNone},
+		{"invalid role falls through", vo.VisibilityPublic, new(vo.Role("invalid")), otherId, vo.RoleViewer},
 	}
 
 	for _, tt := range tests {
@@ -142,7 +142,7 @@ func TestAccessServiceResolveOwnerOrMember(t *testing.T) {
 		wantErr    error
 	}{
 		{"owner", vo.VisibilityPublic, nil, ownerId, vo.RoleOwner, nil},
-		{"explicit member", vo.VisibilityRestricted, rolePtr(vo.RoleViewer), otherId, vo.RoleViewer, nil},
+		{"explicit member", vo.VisibilityRestricted, new(vo.RoleViewer), otherId, vo.RoleViewer, nil},
 		{"public only denied", vo.VisibilityPublic, nil, otherId, "", notebookerrors.ErrNotebookNotFound},
 		{"restricted stranger", vo.VisibilityRestricted, nil, otherId, "", notebookerrors.ErrNotebookNotFound},
 	}
@@ -182,9 +182,6 @@ func TestAccessServiceResolveOwnerOrMember(t *testing.T) {
 		})
 	}
 }
-
-//go:fix inline
-func rolePtr(role vo.Role) *vo.Role { return new(role) }
 
 func newBase(id valobj.Id) coreentity.Base {
 	base := coreentity.NewBase()

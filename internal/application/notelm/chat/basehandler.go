@@ -46,7 +46,7 @@ func (h *baseHandler) commonHandle(ctx context.Context, chatId valobj.Id) (*chat
 		return nil, errors.WithMessagef(err, "resolve notebook access failed, chat_id=%s", chatId)
 	}
 
-	if err := access.CanViewReturnErr(); err != nil {
+	if err := access.CanView(); err != nil {
 		return nil, err
 	}
 
@@ -83,7 +83,7 @@ func (h *baseHandler) ensureStreamAccess(
 		return errors.WithMessagef(err, "resolve notebook access failed, chat_id=%s", chatId)
 	}
 
-	if err := access.CanViewReturnErr(); err != nil {
+	if err := access.CanView(); err != nil {
 		return err
 	}
 	if chat.OwnerId.NotEqualsTo(userId) {

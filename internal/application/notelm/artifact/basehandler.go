@@ -65,7 +65,7 @@ func (h *baseHandler) resolveAccess(
 		return nil, errors.WithMessagef(err, "resolve notebook access failed, artifact_id=%s", artifactId)
 	}
 
-	if err := access.CanViewReturnErr(); err != nil {
+	if err := access.CanView(); err != nil {
 		return nil, err
 	}
 
@@ -73,7 +73,7 @@ func (h *baseHandler) resolveAccess(
 	case accessView:
 		return artifact, nil
 	case accessManage:
-		if !access.CanManageContent() {
+		if !access.ContentManagable() {
 			return nil, errors.ErrPermission.Msgf("artifact write denied, artifact_id=%s", artifactId)
 		}
 		return artifact, nil

@@ -21,6 +21,7 @@ const (
 	CodeInvalidVisibility    = 100014
 	CodeCustomizeDescription = 100015
 	CodeInvalidCover         = 100016
+	CodeNotebookNoPermToWrte = 100017
 )
 
 var (
@@ -44,5 +45,6 @@ var (
 	ErrCustomizeDescription = errors.ErrParams.ErrCode(CodeCustomizeDescription).
 				Msg("customize description is set")
 
-	ErrInvalidCover = errors.ErrParams.ErrCode(CodeInvalidCover).Msg("invalid cover image")
+	ErrInvalidCover          = errors.ErrParams.ErrCode(CodeInvalidCover).Msg("invalid cover image")
+	ErrNotebookNoPermToWrite = errors.ErrPermission.ErrCode(CodeNotebookNoPermToWrte).Msg("no permission to write notebook")
 )

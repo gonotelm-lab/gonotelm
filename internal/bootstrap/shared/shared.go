@@ -8,7 +8,9 @@ import (
 	"slices"
 
 	confshared "github.com/gonotelm-lab/gonotelm/internal/conf/shared"
-	infraadapter "github.com/gonotelm-lab/gonotelm/internal/infrastructure/adapter"
+	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/adapter/objectstore"
+	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/adapter/recorder"
+	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/adapter/redislock"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/cache"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/cache/redis"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/database"
@@ -124,7 +126,7 @@ func initRedis(_ context.Context, cfg *confshared.InfraConfig, infra *Infra) err
 	}))
 	infra.Redis = redisClient
 	infra.Cache = redis.NewCache(redisClient)
-	infra.DistLock = infraadapter.NewRedisDistributedLock(redisClient)
+	infra.DistLock = redislock.New(redisClient)
 
 	return nil
 }
@@ -156,20 +158,20 @@ func initStorage(_ context.Context, cfg *confshared.InfraConfig, infra *Infra) e
 	}
 	infra.PublicStorage = publicStorage
 
-	infra.ObjectStore = infraadapter.NewObjectStore(privateStorage, publicStorage)
-	infra.KeyFactory = infraadapter.NewStoreKeyFactory(privateStorage, publicStorage)
+	infra.ObjectStore = objectstore.New(privateStorage, publicStorage)
+	infra.KeyFactory = objectstore.NewStoreKeyFactory(privateStorage, publicStorage)
 
 	return nil
 }
 
 func initLLMGateway(ctx context.Context, cfg *confshared.InfraConfig, infra *Infra) error {
 	// create llm recorder
-	recorder := infraadapter.NewLLMRecorderAdapter(
+	llmRecorder := recorder.NewLLM(
 		infra.OlapDatabase.LLMLogStore,
 		infra.LLMBillingMeter,
 	)
 	llmGateway, err := llmchat.New(ctx, &cfg.Provider,
-		llmchat.WithRecorder(recorder),
+		llmchat.WithRecorder(llmRecorder),
 		llmchat.WithRecordTruncate(cfg.LLMRecord.TruncateEnabled()),
 	)
 	if err != nil {
@@ -235,11 +237,11 @@ func initEmbedding(_ context.Context, cfg *confshared.InfraConfig, infra *Infra)
 	if infra.Redis != nil {
 		embedCacher = embedding.NewRedisCacher(infra.Redis)
 	}
-	recorder := infraadapter.NewEmbeddingRecorderAdapter(infra.OlapDatabase.EmbeddingLogStore, infra.EmbeddingBillingMeter)
+	embeddingRecorder := recorder.NewEmbedding(infra.OlapDatabase.EmbeddingLogStore, infra.EmbeddingBillingMeter)
 	embeddingGateway, err := embedding.NewEmbeddingGateway(
 		&cfg.Embedding,
 		embedCacher,
-		embedding.WithRecorder(recorder),
+		embedding.WithRecorder(embeddingRecorder),
 	)
 	if err != nil {
 		return fmt.Errorf("embedding gateway: %w", err)
@@ -256,13 +258,13 @@ func initEmbedding(_ context.Context, cfg *confshared.InfraConfig, infra *Infra)
 }
 
 func initText2Image(_ context.Context, cfg *confshared.InfraConfig, infra *Infra) error {
-	recorder := infraadapter.NewText2ImageRecorderAdapter(
+	text2ImageRecorder := recorder.NewText2Image(
 		infra.OlapDatabase.Text2ImageLogStore,
 		infra.Text2ImageBillingMeter,
 	)
 	text2imageGateway, err := text2image.NewText2ImageGateway(
 		&cfg.Text2Image,
-		text2image.WithRecorder(recorder),
+		text2image.WithRecorder(text2ImageRecorder),
 	)
 	if err != nil {
 		return fmt.Errorf("text2image gateway: %w", err)
@@ -273,13 +275,13 @@ func initText2Image(_ context.Context, cfg *confshared.InfraConfig, infra *Infra
 }
 
 func initText2Audio(_ context.Context, cfg *confshared.InfraConfig, infra *Infra) error {
-	recorder := infraadapter.NewText2AudioRecorderAdapter(
+	text2AudioRecorder := recorder.NewText2Audio(
 		infra.OlapDatabase.Text2AudioLogStore,
 		infra.Text2AudioBillingMeter,
 	)
 	text2audioGateway, err := text2audio.NewText2AudioGateway(
 		&cfg.Text2Audio,
-		text2audio.WithRecorder(recorder),
+		text2audio.WithRecorder(text2AudioRecorder),
 	)
 	if err != nil {
 		return fmt.Errorf("text2audio gateway: %w", err)

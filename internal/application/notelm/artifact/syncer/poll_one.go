@@ -67,7 +67,7 @@ func (s *Syncer) pollOnce(ctx context.Context, artifactId valobj.Id, flowTaskId 
 
 	switch newStatus {
 	case artifactentity.StatusCompleted:
-		var out contract.WorkerOutput
+		var out contract.ArtifactWorkerOutput
 		if err := sonic.Unmarshal(info.Result, &out); err != nil {
 			return false, err
 		}
@@ -145,7 +145,7 @@ func (s *Syncer) deleteOrphanStorage(ctx context.Context, flowTaskId string, res
 		return
 	}
 
-	var out contract.WorkerOutput
+	var out contract.ArtifactWorkerOutput
 	if err := sonic.Unmarshal(result, &out); err != nil {
 		slog.WarnContext(ctx, "unmarshal worker output for orphan cleanup failed",
 			slog.String("flow_task_id", flowTaskId),

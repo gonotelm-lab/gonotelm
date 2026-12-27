@@ -58,14 +58,14 @@ func (h *CreateSourceHandler) Handle(
 	if err != nil {
 		return newId, errors.WithMessagef(err, "get notebook failed, notebook_id=%s", cmd.NotebookId)
 	}
-	if err := access.CanViewReturnErr(); err != nil {
+	if err := access.CanView(); err != nil {
 		return newId, err
 	}
-	if !access.CanManageContent() {
+	if !access.ContentManagable() {
 		return newId, errors.ErrPermission.Msgf("notebook write denied, notebook_id=%s", cmd.NotebookId)
 	}
 
-	if err := access.Notebook.AllowedToCreateSource(); err != nil {
+	if err := access.Notebook.SourceQuotaExceeded(); err != nil {
 		return newId, errors.WithMessage(err, "notebook not allowed to create source")
 	}
 

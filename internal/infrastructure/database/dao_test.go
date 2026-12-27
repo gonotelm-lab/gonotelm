@@ -37,6 +37,7 @@ func TestNewDaoWiresStores(t *testing.T) {
 			nil, // ArtifactStore
 			nil, // ArtifactStylePreviewStore
 			nil, // WorkerCheckpointStore
+			nil, // SourceSearchStore
 			nil, // InitJobStore
 			userStore,
 			identityStore,
@@ -91,6 +92,7 @@ func newDaoForCloseTest(closer misc.Closer) *Dao {
 		nil, // ArtifactStore
 		nil, // ArtifactStylePreviewStore
 		nil, // WorkerCheckpointStore
+		nil, // SourceSearchStore
 		nil, // InitJobStore
 		nil, // UserStore
 		nil, // UserIdentityStore

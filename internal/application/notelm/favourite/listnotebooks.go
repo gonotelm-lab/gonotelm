@@ -113,7 +113,7 @@ func (h *ListNotebooksHandler) Handle(
 			items = append(items, item)
 			continue
 		}
-		if !access.CanView() {
+		if !access.Viewable() {
 			items = append(items, item)
 			continue
 		}

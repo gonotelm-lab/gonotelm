@@ -272,3 +272,10 @@ agentVerbose    = ${GONOTELM_WORKER_AGENT_VERBOSE:-false}
 name = "worker"
 endpoint = "${OTEL_TRACE_ENDPOINT:-127.0.0.1:4317}"
 exporter = "grpc"
+
+[webSearch]
+type = "tavily"
+
+[webSearch.tavily]
+host = "${GONOTELM_WORKER_WEBSEARCH_TAVILY_HOST:-https://api.tavily.com}"
+apiKey = "${GONOTELM_WORKER_WEBSEARCH_TAVILY_API_KEY:-}"

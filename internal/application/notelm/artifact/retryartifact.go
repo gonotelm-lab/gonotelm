@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/bytedance/sonic"
+	"github.com/gonotelm-lab/gonotelm/internal/application/shared/contract"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	artifactentity "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
 	artifacterrors "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/errors"
@@ -88,13 +89,13 @@ func (h *RetryArtifactHandler) retryArtifact(
 		return nil, errors.Wrapf(errors.ErrSerde, "marshal payload on retry err=%v", err)
 	}
 
-	workerInput := buildWorkerInput(artifact, payloadBytes)
+	workerInput := buildArtifactWorkerInput(artifact, payloadBytes)
 	workerInputBytes, err := sonic.Marshal(workerInput)
 	if err != nil {
 		return nil, errors.Wrapf(errors.ErrSerde, "marshal worker input on retry err=%v", err)
 	}
 
-	newFlowTaskId, err := h.flowc.Submit(ctx, taskTypeFor(artifact.Kind), workerInputBytes)
+	newFlowTaskId, err := h.flowc.Submit(ctx, contract.ArtifactTaskType(artifact.Kind), workerInputBytes)
 	if err != nil {
 		return nil, errors.WithMessage(err, "submit retry task to flow failed")
 	}

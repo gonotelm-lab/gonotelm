@@ -185,7 +185,7 @@ func TestSyncer_PollOne_ReachesTerminalAndStops(t *testing.T) {
 
 	// The flow task result is a marshaled contract.WorkerOutput.
 	innerResult := []byte("mindmap content")
-	out := contract.WorkerOutput{
+	out := contract.ArtifactWorkerOutput{
 		Title:      "test title",
 		Result:     innerResult,
 		ResultKind: "inline",
@@ -218,7 +218,7 @@ func TestSyncer_PollOne_ReachesTerminalAndStops(t *testing.T) {
 }
 
 func TestSyncer_GlobalScan_CatchesPendingArtifacts(t *testing.T) {
-	out := contract.WorkerOutput{
+	out := contract.ArtifactWorkerOutput{
 		Title:      "scanned title",
 		Result:     []byte("scanned result"),
 		ResultKind: "inline",
@@ -280,7 +280,7 @@ func makeStorageWorkerOutput(t *testing.T, key valobj.StoreKey) []byte {
 	storageResult, err := sonic.Marshal(contract.StorageResult{StoreKey: key, ContentType: "application/pdf"})
 	require.NoError(t, err)
 
-	out, err := sonic.Marshal(contract.WorkerOutput{
+	out, err := sonic.Marshal(contract.ArtifactWorkerOutput{
 		Title:      "slides",
 		Result:     storageResult,
 		ResultKind: string(artifactentity.ResultKindStorage),
@@ -347,7 +347,7 @@ func TestSyncer_ReapOrphanDeletesStorageObjectOnCancelled(t *testing.T) {
 }
 
 func TestSyncer_ReapOrphanSkipsInlineResult(t *testing.T) {
-	out, err := sonic.Marshal(contract.WorkerOutput{
+	out, err := sonic.Marshal(contract.ArtifactWorkerOutput{
 		Title:      "note",
 		Result:     []byte("inline content"),
 		ResultKind: string(artifactentity.ResultKindInline),

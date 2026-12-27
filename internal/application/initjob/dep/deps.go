@@ -12,7 +12,7 @@ import (
 	redisv9 "github.com/redis/go-redis/v9"
 )
 
-// Infra is wired once in internal/bootstrap/initjob.go. Add a field here when a
+// Infra is wired once in internal/bootstrap/initjob/initjob.go. Add a field here when a
 // task needs more infrastructure.
 type Infra struct {
 	Database    *database.Dao

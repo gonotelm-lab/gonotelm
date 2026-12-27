@@ -26,10 +26,10 @@ func (s *Server) GetNotebookAccess(ctx context.Context, c *app.RequestContext) {
 
 	http.OkResp(c, schema.GetNotebookAccessResponse{
 		Role:              access.Role.String(),
-		CanView:           access.CanView(),
-		CanManageContent:  access.CanManageContent(),
-		CanManageNotebook: access.CanManageNotebook(),
-		CanManageSharing:  access.CanManageSharing(),
+		CanView:           access.Viewable(),
+		CanManageContent:  access.ContentManagable(),
+		CanManageNotebook: access.NotebookManagable(),
+		CanManageSharing:  access.SharingManagable(),
 	})
 }
 

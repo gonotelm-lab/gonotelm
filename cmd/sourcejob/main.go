@@ -7,7 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/gonotelm-lab/gonotelm/internal/bootstrap"
+	"github.com/gonotelm-lab/gonotelm/internal/bootstrap/sourcejob"
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
 	pkglog "github.com/gonotelm-lab/gonotelm/pkg/log"
 )
@@ -29,7 +29,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	app, err := bootstrap.NewSourceJob(ctx, conf.SourceJobGlobal())
+	app, err := sourcejob.New(ctx, conf.SourceJobGlobal())
 	if err != nil {
 		slog.Error("new sourcejob app failed", "err", err)
 		return

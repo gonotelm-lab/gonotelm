@@ -26,6 +26,7 @@ var (
 	testArtifactStore             *ArtifactStoreImpl
 	testArtifactStylePreviewStore *ArtifactStylePreviewStoreImpl
 	testWorkerCheckpointStore     *WorkerCheckpointStoreImpl
+	testSourceSearchStore         *SourceSearchStoreImpl
 	testInitJobStore              *InitJobStoreImpl
 	testUserStore                 *UserStoreImpl
 	testUserIdentityStore         *UserIdentityStoreImpl
@@ -55,6 +56,7 @@ func TestMain(m *testing.M) {
 	testArtifactStore = NewArtifactStoreImpl(testDB)
 	testArtifactStylePreviewStore = NewArtifactStylePreviewStoreImpl(testDB)
 	testWorkerCheckpointStore = NewWorkerCheckpointStoreImpl(testDB)
+	testSourceSearchStore = NewSourceSearchStoreImpl(testDB)
 	testInitJobStore = NewInitJobStoreImpl(testDB)
 	testUserStore = NewUserStoreImpl(testDB)
 	testUserIdentityStore = NewUserIdentityStoreImpl(testDB)

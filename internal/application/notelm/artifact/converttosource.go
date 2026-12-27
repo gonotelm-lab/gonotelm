@@ -89,7 +89,7 @@ func (h *ConvertNoteToSourceHandler) convertToSource(
 	if err != nil {
 		return nil, errors.WithMessagef(err, "get notebook failed, notebook_id=%s", artifact.NotebookId)
 	}
-	if err := nb.AllowedToCreateSource(); err != nil {
+	if err := nb.SourceQuotaExceeded(); err != nil {
 		return nil, errors.WithMessage(err, "notebook not allowed to create source")
 	}
 

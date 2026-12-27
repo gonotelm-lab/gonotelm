@@ -54,7 +54,7 @@ func (h *AddNotebookHandler) Handle(
 	if err != nil {
 		return errors.WithMessage(err, "resolve notebook access failed")
 	}
-	if err := access.CanViewReturnErr(); err != nil {
+	if err := access.CanView(); err != nil {
 		return notebookerrors.ErrNotebookNotFound
 	}
 

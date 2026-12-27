@@ -17,3 +17,5 @@
 | worker | 104 |
 | sandbox | 105 |
 | identity | 106 |
+| pin | 107 |
+| sourcesearch | 108 |

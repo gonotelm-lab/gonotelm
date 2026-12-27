@@ -84,7 +84,7 @@ func (h *baseHandler) resolveAccess(
 	}
 
 	// 无任何角色时返回 404，避免泄露私有 notebook 是否存在
-	if err := access.CanViewReturnErr(); err != nil {
+	if err := access.CanView(); err != nil {
 		return nil, err
 	}
 
@@ -92,12 +92,12 @@ func (h *baseHandler) resolveAccess(
 	case accessView:
 		return access, nil
 	case accessManageNotebook:
-		if !access.CanManageNotebook() {
+		if !access.NotebookManagable() {
 			return nil, errors.ErrPermission.Msgf("notebook owner required, notebook_id=%s", notebookId)
 		}
 		return access, nil
 	case accessManageSharing:
-		if !access.CanManageSharing() {
+		if !access.SharingManagable() {
 			return nil, errors.ErrPermission.Msgf("notebook sharing owner required, notebook_id=%s", notebookId)
 		}
 		return access, nil

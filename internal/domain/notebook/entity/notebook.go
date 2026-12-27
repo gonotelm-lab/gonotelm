@@ -147,7 +147,7 @@ func (n *Notebook) ClearCustomizeDescription() {
 	n.UpdateTime = valobj.NewTime()
 }
 
-func (n *Notebook) AllowedToCreateSource() error {
+func (n *Notebook) SourceQuotaExceeded() error {
 	if n.SourceCount >= MaxSourceCountAllowed {
 		return notebookerrors.ErrSourceCountExceeded
 	}

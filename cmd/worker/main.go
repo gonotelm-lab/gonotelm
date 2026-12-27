@@ -7,7 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/gonotelm-lab/gonotelm/internal/bootstrap"
+	"github.com/gonotelm-lab/gonotelm/internal/bootstrap/worker"
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
 	pkglog "github.com/gonotelm-lab/gonotelm/pkg/log"
 )
@@ -29,7 +29,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	app, err := bootstrap.NewWorker(ctx, conf.WorkerGlobal())
+	app, err := worker.New(ctx, conf.WorkerGlobal())
 	if err != nil {
 		slog.Error("new worker app failed", "err", err)
 		return

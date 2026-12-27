@@ -49,7 +49,7 @@ func (h *ListSourcesHandler) Handle(ctx context.Context, query *ListSourcesQuery
 	if err != nil {
 		return nil, errors.WithMessagef(err, "get notebook failed, notebook_id=%s", query.NotebookId)
 	}
-	if err := access.CanViewReturnErr(); err != nil {
+	if err := access.CanView(); err != nil {
 		return nil, err
 	}
 

@@ -58,6 +58,7 @@ const SourceSearchTaskType = "sourcesearch"
 type SourceSearchWorkerInput struct {
 	UserId     valobj.Uid     `json:"user_id"`
 	NotebookId valobj.Id      `json:"notebook_id"`
+	Lang       string         `json:"lang,omitempty"`
 	Query      string         `json:"query"`
 	SearchKind string         `json:"search_kind"`      // search kind, fast research or deep research
 	Count      int            `json:"count"`            // want count
@@ -93,6 +94,7 @@ type SourceSearchWorkerOuputItem struct {
 	Url     string `json:"url"`
 	Title   string `json:"title"`
 	Content string `json:"content,omitempty"`
+	Summary string `json:"summary,omitempty"`
 }
 
 type SourceSearchWorkerOutput struct {

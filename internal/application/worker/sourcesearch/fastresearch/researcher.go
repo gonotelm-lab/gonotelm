@@ -2,23 +2,36 @@ package fastresearch
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
+	"strings"
 
+	"github.com/cloudwego/eino/components/model"
+	"github.com/cloudwego/eino/schema"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/sourcesearch/entity"
 	"github.com/gonotelm-lab/gonotelm/internal/port"
 
+	"github.com/gonotelm-lab/gonotelm/pkg/agent/v2"
+	pkgjson "github.com/gonotelm-lab/gonotelm/pkg/encoding/json"
 	pkgerr "github.com/gonotelm-lab/gonotelm/pkg/errors"
 	"github.com/gonotelm-lab/gonotelm/pkg/slices"
 )
 
+const (
+	agentName     = "fast-researcher"
+	agentMaxRound = 20
+)
+
 type FastResearcher struct {
 	webSearcher port.WebSearcher
+	chatModel   model.ToolCallingChatModel
 }
 
-func New(webSearcher port.WebSearcher) *FastResearcher {
+func New(webSearcher port.WebSearcher, chatModel model.ToolCallingChatModel) *FastResearcher {
 	return &FastResearcher{
 		webSearcher: webSearcher,
+		chatModel:   chatModel,
 	}
 }
 
@@ -30,13 +43,14 @@ type SearchQuery struct {
 }
 
 type SearchItem struct {
-	Url     string
-	Title   string
-	Content string
+	Url     string `json:"url"`
+	Title   string `json:"title"`
+	Content string `json:"content"`
+	Summary string `json:"summary"`
 }
 
 type SearchResult struct {
-	Items []*SearchItem
+	Items []*SearchItem `json:"items"`
 }
 
 func (f *FastResearcher) Search(ctx context.Context, q *SearchQuery) (*SearchResult, error) {
@@ -44,9 +58,65 @@ func (f *FastResearcher) Search(ctx context.Context, q *SearchQuery) (*SearchRes
 		return nil, pkgerr.ErrInner.Msg("no websearcher configured")
 	}
 
-	resp, err := f.webSearcher.FastSearch(ctx, &port.WebSearchQuery{
+	if r, err := f.agentSearch(ctx, q); err == nil {
+		return r, nil
+	} else {
+		slog.WarnContext(ctx, "agent fast research failed, fallback to naive search", slog.Any("err", err))
+	}
+
+	return f.naiveSearch(ctx, q)
+}
+
+func (f *FastResearcher) agentSearch(ctx context.Context, q *SearchQuery) (*SearchResult, error) {
+	// 使用 Agent 进行快速 research
+	runner, err := agent.NewStatelessRunner(ctx, agent.RunnerConfig{
+		Name:     agentName,
+		Model:    f.chatModel,
+		MaxRound: agentMaxRound,
+		Tools:    []agent.Tool{f.webSearcher.Tool()},
+	})
+	if err != nil {
+		return nil, pkgerr.WithMessagef(err, "create agent runner failed, notebook_id=%s", q.NotebookId)
+	}
+
+	session := agent.NewStatelessSession()
+	session.Append(schema.UserMessage(buildFastResearchPrompt(q)))
+	output, err := runner.Run(ctx, session, agent.StatelessRunConfig{})
+	if err != nil {
+		return nil, pkgerr.WithMessagef(err, "agent run failed, notebook_id=%s", q.NotebookId)
+	}
+	if output == nil || output.Final == nil {
+		return nil, pkgerr.ErrInner.Msg("agent returned empty final message")
+	}
+
+	result, err := parseAgentSearchResult(output.Final.Content)
+	if err != nil {
+		return nil, pkgerr.WithMessagef(err, "parse agent search result failed")
+	}
+
+	return result, nil
+}
+
+func parseAgentSearchResult(content string) (*SearchResult, error) {
+	var result SearchResult
+	if err := pkgjson.Unmarshal([]byte(content), &result); err != nil {
+		return nil, err
+	}
+
+	for _, item := range result.Items {
+		if item == nil || strings.TrimSpace(item.Url) == "" {
+			return nil, fmt.Errorf("search item url is required")
+		}
+	}
+
+	return &result, nil
+}
+
+func (f *FastResearcher) naiveSearch(ctx context.Context, q *SearchQuery) (*SearchResult, error) {
+	resp, err := f.webSearcher.Search(ctx, &port.WebSearchQuery{
 		Query: q.Query,
 		Count: q.Count,
+		Depth: port.WebSearchDepthFast,
 	})
 	if err != nil {
 		slog.ErrorContext(ctx, "web search failed", slog.Any("err", err))
@@ -58,6 +128,7 @@ func (f *FastResearcher) Search(ctx context.Context, q *SearchQuery) (*SearchRes
 			Url:     t.Url,
 			Title:   t.Title,
 			Content: t.Content,
+			Summary: t.Summary,
 		}
 	})
 

@@ -9,7 +9,9 @@ import (
 	"github.com/gonotelm-lab/gonotelm/internal/application/worker/sourcesearch/fastresearch"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/sourcesearch/entity"
 	"github.com/gonotelm-lab/gonotelm/internal/interfaces/entrypoint/worker/shared"
+	pkgctx "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/slices"
+	"github.com/gonotelm-lab/gonotelm/pkg/trace"
 
 	flowworker "github.com/gonotelm-lab/flow/client/worker"
 )
@@ -17,7 +19,7 @@ import (
 func Register(c *flowworker.Client, deps sourcesearch.Deps) {
 	worker := worker{
 		deps: deps,
-		fast: *fastresearch.New(deps.WebSearcher),
+		fast: fastresearch.New(deps.WebSearcher, deps.ChatModel),
 	}
 
 	flowworker.RegisterTypedResult(c, worker.handle)
@@ -26,7 +28,7 @@ func Register(c *flowworker.Client, deps sourcesearch.Deps) {
 type worker struct {
 	deps sourcesearch.Deps
 
-	fast fastresearch.FastResearcher
+	fast *fastresearch.FastResearcher
 }
 
 func (w *worker) handle(ctx context.Context, in contract.SourceSearchWorkerInput) (flowworker.Result, error) {
@@ -34,11 +36,17 @@ func (w *worker) handle(ctx context.Context, in contract.SourceSearchWorkerInput
 		return shared.ParamErrorResult("args invalid: %v", err), nil
 	}
 
+	ctx = trace.RestoreReqIdFromTrace(ctx)
+	ctx = pkgctx.WithUserId(ctx, in.UserId)
+	ctx = pkgctx.WithLang(ctx, in.Lang)
+
 	// 处理search
 	switch entity.SearchKind(in.SearchKind) {
 	case entity.SearchKindFastResearch:
+		ctx = pkgctx.WithScene(ctx, pkgctx.FastResearchScene, in.NotebookId.String())
 		return w.handleFastResearch(ctx, in)
 	case entity.SearchKindDeepResearch:
+		ctx = pkgctx.WithScene(ctx, pkgctx.DeepResearchScene, in.NotebookId.String())
 		return shared.ParamErrorResult("stay tuned"), nil
 	default:
 		return shared.ParamErrorResult("impossible search kind here"), nil
@@ -63,6 +71,7 @@ func (w *worker) handleFastResearch(ctx context.Context, in contract.SourceSearc
 			return &contract.SourceSearchWorkerOuputItem{
 				Url:     t.Url,
 				Title:   t.Title,
+				Summary: t.Summary,
 				// Content: t.Content, // we do not need content here
 			}
 		}),

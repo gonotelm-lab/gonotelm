@@ -21,7 +21,7 @@ const (
 	CodeInvalidVisibility    = 100014
 	CodeCustomizeDescription = 100015
 	CodeInvalidCover         = 100016
-	CodeNotebookNoPermToWrte = 100017
+	CodeWriteDenied          = 100017
 )
 
 var (
@@ -42,9 +42,8 @@ var (
 	ErrInvalidUserId        = errors.ErrParams.ErrCode(CodeInvalidUserId).Msg("invalid user id")
 	ErrInvalidVisibility    = errors.ErrParams.ErrCode(CodeInvalidVisibility).Msg("invalid visibility")
 
-	ErrCustomizeDescription = errors.ErrParams.ErrCode(CodeCustomizeDescription).
-				Msg("customize description is set")
+	ErrCustomizeDescription = errors.ErrParams.ErrCode(CodeCustomizeDescription).Msg("customize description is set")
 
-	ErrInvalidCover          = errors.ErrParams.ErrCode(CodeInvalidCover).Msg("invalid cover image")
-	ErrNotebookNoPermToWrite = errors.ErrPermission.ErrCode(CodeNotebookNoPermToWrte).Msg("no permission to write notebook")
+	ErrInvalidCover = errors.ErrParams.ErrCode(CodeInvalidCover).Msg("invalid cover image")
+	ErrWriteDenied  = errors.ErrPermission.ErrCode(CodeWriteDenied).Msg("write notebook denied")
 )

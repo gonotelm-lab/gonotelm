@@ -41,5 +41,5 @@ func (a *Access) CanManageContent() error {
 		return nil
 	}
 
-	return errors.ErrNotebookNoPermToWrite.Msgf("notebook %s write denied", a.Notebook.Id)
+	return errors.ErrWriteDenied.Msgf("notebook %s write denied", a.Notebook.Id)
 }

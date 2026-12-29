@@ -12,6 +12,7 @@ type SearchItem struct {
 	Url     string `json:"url"               msgpack:"a"`
 	Title   string `json:"title"             msgpack:"b"`
 	Content string `json:"content,omitempty" msgpack:"c,omitempty"`
+	Summary string `json:"summary,omitempty" msgpack:"summary,omitempty"`
 }
 
 type SearchResult struct {

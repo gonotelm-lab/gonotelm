@@ -152,6 +152,7 @@ func (h *SearchSourceHandler) Handle(
 	// create task
 	input, err := (&contract.SourceSearchWorkerInput{
 		UserId:     userId,
+		Lang:       pkgcontext.GetLang(ctx),
 		NotebookId: cmd.NotebookId,
 		Query:      cmd.Query,
 		SearchKind: cmd.SearchKind.String(),

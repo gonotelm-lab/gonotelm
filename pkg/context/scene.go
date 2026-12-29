@@ -43,6 +43,9 @@ const (
 	StudioVideoOverviewAudioScene       = SceneType("studio.video_overview.audio")
 	StudioVideoOverviewStoryboardScene  = SceneType("studio.video_overview.storyboard")
 	StudioVideoOverviewHyperframesScene = SceneType("studio.video_overview.hyperframes")
+
+	FastResearchScene = SceneType("fast-research")
+	DeepResearchScene = SceneType("deep-research")
 )
 
 func (s SceneType) String() string {

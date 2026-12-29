@@ -57,6 +57,7 @@ type SearchSourceItem struct {
 	Url     string `json:"url"`
 	Title   string `json:"title"`
 	Content string `json:"content,omitempty"`
+	Summary string `json:"summary,omitempty"`
 }
 
 type GetSearchSourcesResponse struct {
@@ -87,6 +88,7 @@ func ToGetSearchSourcesResponse(search *entity.Search) *GetSearchSourcesResponse
 			Url:     item.Url,
 			Title:   item.Title,
 			Content: item.Content,
+			Summary: item.Summary,
 		}
 	})
 

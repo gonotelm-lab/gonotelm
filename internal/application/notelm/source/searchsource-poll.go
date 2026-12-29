@@ -74,6 +74,7 @@ func (h *PollSearchSourceHandler) Handle(ctx context.Context, cmd *PollSearchSou
 						Url:     item.Url,
 						Title:   item.Title,
 						Content: item.Content,
+						Summary: item.Summary,
 					}
 				})
 			search.MarkSuccess(&entity.SearchResult{Items: searchResultItems})

@@ -40,12 +40,12 @@ func TestFastSearchSuccess(t *testing.T) {
 	defer server.Close()
 
 	searcher := New(Config{Host: server.URL + "/", APIKey: "test-key"})
-	result, err := searcher.FastSearch(t.Context(), &port.WebSearchQuery{Query: "hello"})
+	result, err := searcher.Search(t.Context(), &port.WebSearchQuery{Query: "hello"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if gotPayload.Query != "hello" || gotPayload.SearchDepth != "fast" ||
-		gotPayload.ChunksPerSource != 3 || gotPayload.MaxResults != 10 || gotPayload.Topic != "general" {
+	if gotPayload.Query != "hello" || gotPayload.SearchDepth != "basic" ||
+		gotPayload.MaxResults != 10 || gotPayload.Topic != "general" {
 		t.Fatalf("unexpected payload: %+v", gotPayload)
 	}
 	if len(result.Items) != 2 {
@@ -57,6 +57,41 @@ func TestFastSearchSuccess(t *testing.T) {
 	}
 }
 
+func TestSearchWithOptions(t *testing.T) {
+	var gotPayload payload
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if err := json.NewDecoder(r.Body).Decode(&gotPayload); err != nil {
+			t.Fatalf("decode request body: %v", err)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"query":"hello","results":[],"response_time":0.1,"request_id":"req-1"}`))
+	}))
+	defer server.Close()
+
+	searcher := New(Config{Host: server.URL, APIKey: "test-key"})
+	_, err := searcher.Search(t.Context(), &port.WebSearchQuery{Query: "hello"},
+		WithTopic("news"),
+		WithChunksPerSource(2),
+		WithTimeRange("week"),
+		WithMaxAgeHours(24),
+		WithIncludeAnswer(true),
+		WithIncludeDomains("example.com", "example.org"),
+		WithExcludeDomains("spam.com"),
+		WithCountry("us"),
+		WithLanguage("en"),
+		WithSafeSearch(true),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if gotPayload.Topic != "news" || gotPayload.ChunksPerSource != 2 || gotPayload.TimeRange != "week" ||
+		gotPayload.MaxAgeHours == nil || *gotPayload.MaxAgeHours != 24 || !gotPayload.IncludeAnswer ||
+		len(gotPayload.IncludeDomains) != 2 || len(gotPayload.ExcludeDomains) != 1 ||
+		gotPayload.Country != "us" || gotPayload.Language != "en" || !gotPayload.SafeSearch {
+		t.Fatalf("unexpected payload: %+v", gotPayload)
+	}
+}
+
 func TestFastSearchAPIError(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusUnauthorized)
@@ -65,7 +100,7 @@ func TestFastSearchAPIError(t *testing.T) {
 	defer server.Close()
 
 	searcher := New(Config{Host: server.URL, APIKey: "bad-key"})
-	_, err := searcher.FastSearch(t.Context(), &port.WebSearchQuery{Query: "hello"})
+	_, err := searcher.Search(t.Context(), &port.WebSearchQuery{Query: "hello"})
 	if err == nil {
 		t.Fatal("want error")
 	}
@@ -83,7 +118,7 @@ func TestFastSearchValidationError(t *testing.T) {
 	defer server.Close()
 
 	searcher := New(Config{Host: server.URL, APIKey: "test-key"})
-	_, err := searcher.FastSearch(t.Context(), &port.WebSearchQuery{Query: "hello"})
+	_, err := searcher.Search(t.Context(), &port.WebSearchQuery{Query: "hello"})
 	if err == nil {
 		t.Fatal("want error")
 	}

@@ -25,13 +25,14 @@ const (
 type WorkerConfig struct {
 	shared.InfraConfig
 
-	DeployEnv string               `toml:"deployEnv"`
-	Studio    StudioConfig         `toml:"studio"`
-	Logging   shared.LoggingConfig `toml:"logging"`
-	Flow      shared.FlowConfig    `toml:"flow"`
-	Worker    WorkerPoolConfig     `toml:"worker"`
-	OtelTrace trace.Config         `toml:"otelTrace"`
-	WebSearch WebSearchConfig      `toml:"webSearch"`
+	DeployEnv    string               `toml:"deployEnv"`
+	Studio       StudioConfig         `toml:"studio"`
+	Logging      shared.LoggingConfig `toml:"logging"`
+	Flow         shared.FlowConfig    `toml:"flow"`
+	Worker       WorkerPoolConfig     `toml:"worker"`
+	OtelTrace    trace.Config         `toml:"otelTrace"`
+	SourceSearch SourceSearchConfig   `toml:"sourceSearch"`
+	WebSearch    WebSearchConfig      `toml:"webSearch"`
 }
 
 func (c *WorkerConfig) IsDev() bool {
@@ -150,6 +151,14 @@ func (c *WorkerConfig) init() {
 
 func WorkerGlobal() *WorkerConfig {
 	return workerGlobal
+}
+
+type SourceSearchConfig struct {
+	FastResearch struct {
+		MaxRound      int              `toml:"maxRound"`
+		ModelProvider llmchat.Provider `toml:"modelProvider"`
+		Model         string           `toml:"model"`
+	} `toml:"fastResearch"`
 }
 
 type WebSearchConfig struct {

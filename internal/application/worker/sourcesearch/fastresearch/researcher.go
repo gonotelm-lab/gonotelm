@@ -6,10 +6,12 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/cloudwego/eino/components/model"
+	einomodel "github.com/cloudwego/eino/components/model"
 	"github.com/cloudwego/eino/schema"
+	"github.com/gonotelm-lab/gonotelm/internal/conf"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/sourcesearch/entity"
+	llmchat "github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/chat"
 	"github.com/gonotelm-lab/gonotelm/internal/port"
 
 	"github.com/gonotelm-lab/gonotelm/pkg/agent/v2"
@@ -25,13 +27,13 @@ const (
 
 type FastResearcher struct {
 	webSearcher port.WebSearcher
-	chatModel   model.ToolCallingChatModel
+	llmGateway  *llmchat.Gateway
 }
 
-func New(webSearcher port.WebSearcher, chatModel model.ToolCallingChatModel) *FastResearcher {
+func New(webSearcher port.WebSearcher, llmGateway *llmchat.Gateway) *FastResearcher {
 	return &FastResearcher{
 		webSearcher: webSearcher,
-		chatModel:   chatModel,
+		llmGateway:  llmGateway,
 	}
 }
 
@@ -68,11 +70,33 @@ func (f *FastResearcher) Search(ctx context.Context, q *SearchQuery) (*SearchRes
 }
 
 func (f *FastResearcher) agentSearch(ctx context.Context, q *SearchQuery) (*SearchResult, error) {
+	if f.llmGateway == nil {
+		return nil, pkgerr.ErrInner.Msg("no llm gateway configured")
+	}
+
+	cfg := conf.WorkerGlobal().SourceSearch.FastResearch
+	chatModel, err := f.llmGateway.GetChatModel(cfg.ModelProvider)
+	if err != nil {
+		return nil, pkgerr.WithMessagef(err, "get fast research chat model failed, notebook_id=%s", q.NotebookId)
+	}
+
+	maxRound := cfg.MaxRound
+	if maxRound <= 0 {
+		maxRound = agentMaxRound
+	}
+
+	var options []einomodel.Option
+	if cfg.Model != "" {
+		options = append(options, llmchat.WithModel(cfg.Model))
+	}
+
 	// 使用 Agent 进行快速 research
 	runner, err := agent.NewStatelessRunner(ctx, agent.RunnerConfig{
 		Name:     agentName,
-		Model:    f.chatModel,
-		MaxRound: agentMaxRound,
+		Model:    chatModel,
+		Options:  options,
+		MaxRound: maxRound,
+		Verbose:  conf.WorkerGlobal().Worker.AgentVerbose,
 		Tools:    []agent.Tool{f.webSearcher.Tool()},
 	})
 	if err != nil {

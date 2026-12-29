@@ -19,7 +19,7 @@ import (
 func Register(c *flowworker.Client, deps sourcesearch.Deps) {
 	worker := worker{
 		deps: deps,
-		fast: fastresearch.New(deps.WebSearcher, deps.ChatModel),
+		fast: fastresearch.New(deps.WebSearcher, deps.LLMGateway),
 	}
 
 	flowworker.RegisterTypedResult(c, worker.handle)

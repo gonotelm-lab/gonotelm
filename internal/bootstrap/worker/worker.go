@@ -13,7 +13,6 @@ import (
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/service/agentize"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/adapter/websearch"
-	llmchat "github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/chat"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/repository"
 	artifactentry "github.com/gonotelm-lab/gonotelm/internal/interfaces/entrypoint/worker/artifact"
 	"github.com/gonotelm-lab/gonotelm/internal/interfaces/entrypoint/worker/sourcesearch"
@@ -84,11 +83,6 @@ func New(ctx context.Context, cfg *conf.WorkerConfig) (*Worker, error) {
 		slog.ErrorContext(ctx, "init websearch err", slog.Any("err", err))
 	}
 
-	chatModel, err := shared.LLMGateway.GetChatModel(llmchat.ProviderDeepSeek)
-	if err != nil {
-		slog.ErrorContext(ctx, "init source search chat model err", slog.Any("err", err))
-	}
-
 	app := &Worker{shared: shared}
 
 	// register artifact workers
@@ -117,7 +111,7 @@ func New(ctx context.Context, cfg *conf.WorkerConfig) (*Worker, error) {
 	sourceSearchWorkerClient := flowworker.NewWithConn(conn, sourceSearchWorkerConfig)
 	sourcesearch.Register(sourceSearchWorkerClient, sourcesearchworker.Deps{
 		WebSearcher: webSearcher,
-		ChatModel:   chatModel,
+		LLMGateway:  shared.LLMGateway,
 	})
 	app.flowClients = append(app.flowClients, sourceSearchWorkerClient)
 

@@ -3,10 +3,10 @@ package artifact
 import (
 	"context"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
@@ -25,13 +25,13 @@ type ListResponse struct {
 type ListArtifactsHandler struct {
 	repo                  artifactrepo.Repository
 	notebookAccessService *notebookservice.AccessService
-	storage               adapter.ObjectStore
+	storage               port.ObjectStore
 }
 
 func NewListArtifactsHandler(
 	repo artifactrepo.Repository,
 	notebookAccessService *notebookservice.AccessService,
-	storage adapter.ObjectStore,
+	storage port.ObjectStore,
 ) *ListArtifactsHandler {
 	return &ListArtifactsHandler{
 		repo:                  repo,
@@ -45,7 +45,7 @@ func (h *ListArtifactsHandler) Handle(ctx context.Context, cmd *ListRequest) (*L
 	if err != nil {
 		return nil, errors.WithMessagef(err, "get notebook failed, notebook_id=%s", cmd.NotebookId)
 	}
-	if err := access.CanViewReturnErr(); err != nil {
+	if err := access.CanView(); err != nil {
 		return nil, err
 	}
 

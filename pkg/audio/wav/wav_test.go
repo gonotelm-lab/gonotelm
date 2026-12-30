@@ -11,7 +11,7 @@ func makePCM(freq int, samples int, channels uint16, sampleRate uint32, bitsPerS
 	bytesPerSample := int(bitsPerSample) / 8
 	frameCount := samples
 	pcm := make([]byte, frameCount*int(channels)*bytesPerSample)
-	for i := 0; i < frameCount; i++ {
+	for i := range frameCount {
 		// 用简单 sawtooth 保证非零、可校验
 		val := uint16(i % 1024)
 		for ch := 0; ch < int(channels); ch++ {

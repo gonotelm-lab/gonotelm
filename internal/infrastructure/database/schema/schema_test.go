@@ -16,6 +16,7 @@ func TestTableNames(t *testing.T) {
 			ArtifactStylePreview{}.TableName(): "artifact_style_previews",
 			ArtifactTask{}.TableName():         "artifact_tasks",
 			WorkerCheckpoint{}.TableName():     "worker_artifact_checkpoints",
+			SourceSearch{}.TableName():         "source_searches",
 			InitJobRun{}.TableName():           "initjob_runs",
 			InitJobTask{}.TableName():          "initjob_tasks",
 			User{}.TableName():                 "users_v2",

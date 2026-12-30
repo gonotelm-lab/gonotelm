@@ -9,7 +9,6 @@ import (
 
 	"github.com/bytedance/sonic"
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/contract"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/event"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	artifactentity "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
@@ -17,6 +16,7 @@ import (
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -106,17 +106,17 @@ type syncTestStorage struct {
 	calls       int
 }
 
-func (s *syncTestStorage) GetObject(context.Context, valobj.StoreKey) ([]byte, *adapter.ObjectInfo, error) {
+func (s *syncTestStorage) GetObject(context.Context, valobj.StoreKey) ([]byte, *port.ObjectInfo, error) {
 	return nil, nil, nil
 }
-func (s *syncTestStorage) GetPartialObject(context.Context, valobj.StoreKey, int64, int64) ([]byte, *adapter.ObjectInfo, error) {
+func (s *syncTestStorage) GetPartialObject(context.Context, valobj.StoreKey, int64, int64) ([]byte, *port.ObjectInfo, error) {
 	return nil, nil, nil
 }
 func (s *syncTestStorage) Upload(context.Context, valobj.StoreKey, []byte, string) error { return nil }
 func (s *syncTestStorage) UploadReader(context.Context, valobj.StoreKey, string, io.Reader) error {
 	return nil
 }
-func (s *syncTestStorage) PresignUpload(context.Context, valobj.StoreKey, *adapter.UploadOptions) (*adapter.PresignUploadResult, error) {
+func (s *syncTestStorage) PresignUpload(context.Context, valobj.StoreKey, *port.UploadOptions) (*port.PresignUploadResult, error) {
 	return nil, nil
 }
 func (s *syncTestStorage) DeleteObject(context.Context, valobj.StoreKey) error { return nil }
@@ -136,7 +136,7 @@ func (s *syncTestStorage) CheckExist(context.Context, valobj.StoreKey) (bool, er
 	return false, nil
 }
 
-var _ adapter.ObjectStore = &syncTestStorage{}
+var _ port.ObjectStore = &syncTestStorage{}
 
 type syncTestFlow struct {
 	mu     sync.Mutex
@@ -185,7 +185,7 @@ func TestSyncer_PollOne_ReachesTerminalAndStops(t *testing.T) {
 
 	// The flow task result is a marshaled contract.WorkerOutput.
 	innerResult := []byte("mindmap content")
-	out := contract.WorkerOutput{
+	out := contract.ArtifactWorkerOutput{
 		Title:      "test title",
 		Result:     innerResult,
 		ResultKind: "inline",
@@ -200,8 +200,7 @@ func TestSyncer_PollOne_ReachesTerminalAndStops(t *testing.T) {
 		GlobalBatchSize: 100,
 	}, &stubEventBus{})
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 
 	go s.PollOne(ctx, a.Id, a.FlowTaskId)
 
@@ -219,7 +218,7 @@ func TestSyncer_PollOne_ReachesTerminalAndStops(t *testing.T) {
 }
 
 func TestSyncer_GlobalScan_CatchesPendingArtifacts(t *testing.T) {
-	out := contract.WorkerOutput{
+	out := contract.ArtifactWorkerOutput{
 		Title:      "scanned title",
 		Result:     []byte("scanned result"),
 		ResultKind: "inline",
@@ -238,8 +237,7 @@ func TestSyncer_GlobalScan_CatchesPendingArtifacts(t *testing.T) {
 		GlobalBatchSize: 100,
 	}, &stubEventBus{})
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 
 	s.scanOnce(ctx)
 
@@ -260,8 +258,7 @@ func TestSyncer_Shutdown_StopsLoops(t *testing.T) {
 		GlobalBatchSize: 100,
 	}, &stubEventBus{})
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	ctx := t.Context()
 
 	s.Start(ctx)
 
@@ -283,7 +280,7 @@ func makeStorageWorkerOutput(t *testing.T, key valobj.StoreKey) []byte {
 	storageResult, err := sonic.Marshal(contract.StorageResult{StoreKey: key, ContentType: "application/pdf"})
 	require.NoError(t, err)
 
-	out, err := sonic.Marshal(contract.WorkerOutput{
+	out, err := sonic.Marshal(contract.ArtifactWorkerOutput{
 		Title:      "slides",
 		Result:     storageResult,
 		ResultKind: string(artifactentity.ResultKindStorage),
@@ -350,7 +347,7 @@ func TestSyncer_ReapOrphanDeletesStorageObjectOnCancelled(t *testing.T) {
 }
 
 func TestSyncer_ReapOrphanSkipsInlineResult(t *testing.T) {
-	out, err := sonic.Marshal(contract.WorkerOutput{
+	out, err := sonic.Marshal(contract.ArtifactWorkerOutput{
 		Title:      "note",
 		Result:     []byte("inline content"),
 		ResultKind: string(artifactentity.ResultKindInline),

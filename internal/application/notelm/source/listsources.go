@@ -3,12 +3,12 @@ package source
 import (
 	"context"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
 	sourceentity "github.com/gonotelm-lab/gonotelm/internal/domain/source/entity"
 	sourcerepo "github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
 	sourceservice "github.com/gonotelm-lab/gonotelm/internal/domain/source/service/source"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
@@ -22,7 +22,7 @@ type ListSourcesHandler struct {
 func NewListSourcesHandler(
 	sourceRepo sourcerepo.Repository,
 	notebookAccessService *notebookservice.AccessService,
-	objectStore adapter.ObjectStore,
+	objectStore port.ObjectStore,
 ) *ListSourcesHandler {
 	return &ListSourcesHandler{
 		sourceRepo:            sourceRepo,
@@ -49,7 +49,7 @@ func (h *ListSourcesHandler) Handle(ctx context.Context, query *ListSourcesQuery
 	if err != nil {
 		return nil, errors.WithMessagef(err, "get notebook failed, notebook_id=%s", query.NotebookId)
 	}
-	if err := access.CanViewReturnErr(); err != nil {
+	if err := access.CanView(); err != nil {
 		return nil, err
 	}
 

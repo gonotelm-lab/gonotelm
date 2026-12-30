@@ -44,7 +44,7 @@ func NewStatSourceTool(
 var _ tool.InvokableTool = &StatSourceTool{}
 
 type StatSourceToolInput struct {
-	SourceId string `json:"source_id" jsonschema:"title=source unique identifier(32 characters uuid format),description=The input source id to get stats from."`
+	SourceId string `json:"source_id" jsonschema_description:"The input source id to get stats from."`
 }
 
 func (i *StatSourceToolInput) Normalize() (valobj.Id, error) {

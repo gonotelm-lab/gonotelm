@@ -10,7 +10,6 @@ import (
 	chatagent "github.com/gonotelm-lab/gonotelm/internal/application/notelm/chat/agent"
 	"github.com/gonotelm-lab/gonotelm/internal/application/notelm/chat/util"
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	chatentity "github.com/gonotelm-lab/gonotelm/internal/domain/chat/entity"
 	chaterrors "github.com/gonotelm-lab/gonotelm/internal/domain/chat/errors"
@@ -24,6 +23,7 @@ import (
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/service/agentize"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
 	llmchat "github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/chat"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	"github.com/gonotelm-lab/gonotelm/pkg/idgen"
@@ -41,13 +41,13 @@ type CreateMessageHandler struct {
 	*baseHandler
 	wg *sync.WaitGroup
 
-	distLock               adapter.DistributedLock
+	distLock               port.DistributedLock
 	notebookRepo           notebookrepo.Repository
 	chatMessageRepo        chatrepo.MessageRepository
 	chatContextMessageRepo chatrepo.ContextMessageRepository
 	streamTaskRepo         chatrepo.StreamTaskRepository
 	sourceRepo             sourcerepo.Repository
-	objectStore            adapter.ObjectStore
+	objectStore            port.ObjectStore
 	sourceDocRepo          sourcerepo.SourceDocRepository
 	sourceAgentizeService  *agentize.Service
 	chatGateway            *llmchat.Gateway
@@ -58,7 +58,7 @@ type CreateMessageHandler struct {
 
 func NewCreateMessageHandler(
 	wg *sync.WaitGroup,
-	distLock adapter.DistributedLock,
+	distLock port.DistributedLock,
 	notebookRepo notebookrepo.Repository,
 	notebookAccessService *notebookservice.AccessService,
 	chatRepo chatrepo.ChatRepository,
@@ -66,7 +66,7 @@ func NewCreateMessageHandler(
 	chatContextMessageRepo chatrepo.ContextMessageRepository,
 	streamTaskRepo chatrepo.StreamTaskRepository,
 	sourceRepo sourcerepo.Repository,
-	objectStore adapter.ObjectStore,
+	objectStore port.ObjectStore,
 	sourceDocRepo sourcerepo.SourceDocRepository,
 	chatGateway *llmchat.Gateway,
 	eventBus eventbus.Publisher,

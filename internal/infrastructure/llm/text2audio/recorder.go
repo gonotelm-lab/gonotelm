@@ -2,6 +2,7 @@ package text2audio
 
 import (
 	"context"
+	"maps"
 	"time"
 
 	audios "github.com/gonotelm-lab/multimodal/audio"
@@ -121,9 +122,7 @@ func buildEndRecord(
 	if output != nil {
 		resp = output.Response
 		if resp != nil {
-			for k, v := range resp.Extras {
-				r.Metadatas[k] = v
-			}
+			maps.Copy(r.Metadatas, resp.Extras)
 			r.Usage = toRecordUsage(resp.Usage)
 		}
 	}

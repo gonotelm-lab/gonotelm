@@ -43,7 +43,7 @@ func NewReadFileTool(sb sandboxentity.Sandbox) *ReadFileTool {
 var _ tool.InvokableTool = &ReadFileTool{}
 
 type ReadFileToolInput struct {
-	FilePath string `json:"file_path"        jsonschema:"title=file path in sandbox,description=The absolute path to the file to read"`
+	FilePath string `json:"file_path"        jsonschema_description:"The absolute path to the file to read"`
 	Offset   int    `json:"offset,omitempty" jsonschema_description:"1-based line number to start reading from. Only provide if the file is too large to read at once. If omitted or 0, reads from line 1."`
 	Limit    int    `json:"limit,omitempty"  jsonschema_description:"The number of lines to read. Only provide if the file is too large to read at once. If omitted or 0, reads to the end."`
 }

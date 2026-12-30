@@ -4,16 +4,16 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 )
 
 // Resolver 将 StoreKey 解析为可访问 URL，供 application 层拼装响应使用。
 type Resolver struct {
-	store adapter.ObjectPublicURLer
+	store port.ObjectPublicURLer
 }
 
-func New(store adapter.ObjectPublicURLer) *Resolver {
+func New(store port.ObjectPublicURLer) *Resolver {
 	return &Resolver{store: store}
 }
 

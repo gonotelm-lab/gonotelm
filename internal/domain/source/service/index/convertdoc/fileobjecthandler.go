@@ -6,12 +6,12 @@ import (
 	"log/slog"
 	"path/filepath"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/entity"
 	sourceerr "github.com/gonotelm-lab/gonotelm/internal/domain/source/errors"
 	myparser "github.com/gonotelm-lab/gonotelm/internal/domain/source/service/index/convertdoc/parser"
 	mytransformer "github.com/gonotelm-lab/gonotelm/internal/domain/source/service/index/convertdoc/transformer"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 
 	"github.com/cloudwego/eino/components/document"
@@ -21,7 +21,7 @@ import (
 var _ Handler = (*FileObjectHandler)(nil)
 
 type FileObjectHandler struct {
-	objectStorage adapter.ObjectGetter
+	objectStorage port.ObjectGetter
 	baseHandler   *baseHandler
 
 	c HandlerConfig
@@ -29,8 +29,8 @@ type FileObjectHandler struct {
 
 func NewFileObjectHandler(
 	hc HandlerConfig,
-	objGetter adapter.ObjectGetter,
-	imageInterpreter adapter.ImageInterpreter,
+	objGetter port.ObjectGetter,
+	imageInterpreter port.ImageInterpreter,
 ) *FileObjectHandler {
 	return &FileObjectHandler{
 		c:             hc,
@@ -93,7 +93,7 @@ func fileConversionOptions(fs *entity.FileSourceContent) ([]einoparser.Option, [
 func (h *FileObjectHandler) loadObjectBody(ctx context.Context, storeKey valobj.StoreKey) ([]byte, bool, error) {
 	objBody, info, err := h.objectStorage.GetObject(ctx, storeKey)
 	if err != nil {
-		if errors.Is(err, adapter.ErrObjectNotFound) {
+		if errors.Is(err, port.ErrObjectNotFound) {
 			slog.ErrorContext(ctx, "file source object not found", "store_key", storeKey.String())
 			return nil, false, nil
 		}

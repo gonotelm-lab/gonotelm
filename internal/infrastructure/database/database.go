@@ -164,6 +164,13 @@ type WorkerCheckpointStore interface {
 	DeleteByArtifactId(ctx context.Context, artifactId Id) error
 }
 
+type SourceSearchStore interface {
+	Create(ctx context.Context, result *schema.SourceSearch) error
+	Get(ctx context.Context, userId valobj.Uid, notebookId Id) (*schema.SourceSearch, error)
+	Update(ctx context.Context, result *schema.SourceSearch) error
+	Delete(ctx context.Context, userId valobj.Uid, notebookId Id) error
+}
+
 type UserStore interface {
 	Create(ctx context.Context, user *schema.User) error
 	GetById(ctx context.Context, id valobj.Uid) (*schema.User, error)
@@ -215,6 +222,7 @@ type Dao struct {
 	ArtifactStore             ArtifactStore
 	ArtifactStylePreviewStore ArtifactStylePreviewStore
 	WorkerCheckpointStore     WorkerCheckpointStore
+	SourceSearchStore         SourceSearchStore
 	InitJobStore              InitJobStore
 	UserStore                 UserStore
 	UserIdentityStore         UserIdentityStore
@@ -235,6 +243,7 @@ func NewDao(
 	artifactStore ArtifactStore,
 	artifactStylePreviewStore ArtifactStylePreviewStore,
 	workerCheckpointStore WorkerCheckpointStore,
+	sourceSearchStore SourceSearchStore,
 	initJobStore InitJobStore,
 	userStore UserStore,
 	userIdentityStore UserIdentityStore,
@@ -254,6 +263,7 @@ func NewDao(
 		ArtifactStore:             artifactStore,
 		ArtifactStylePreviewStore: artifactStylePreviewStore,
 		WorkerCheckpointStore:     workerCheckpointStore,
+		SourceSearchStore:         sourceSearchStore,
 		InitJobStore:              initJobStore,
 		UserStore:                 userStore,
 		UserIdentityStore:         userIdentityStore,

@@ -37,7 +37,7 @@ type Params struct {
 	BeforeContext int `json:"-B,omitempty" jsonschema_description:"Number of lines to show before each match. Requires output_mode: 'content', ignored otherwise."`
 
 	// AfterContext 表示每个命中后额外输出多少行（等价 -A）。
-	AfterContext int `json:"-A,omitempty" jsonjsonschema_descriptionschema:"Number of lines to show after each match. Requires output_mode: 'content', ignored otherwise."`
+	AfterContext int `json:"-A,omitempty" jsonschema_description:"Number of lines to show after each match. Requires output_mode: 'content', ignored otherwise."`
 
 	// Context 同时设置前后文行数（等价 -C），优先级高于 Before/After。
 	Context int `json:"-C,omitempty" jsonschema_description:"Number of lines to show before and after each match. Requires output_mode: 'content', ignored otherwise."`
@@ -295,10 +295,7 @@ func collectMatchLines(indices [][]int, starts []int) []int {
 		if endOffset > idx[0] {
 			endOffset--
 		}
-		endLine := lineByOffset(starts, endOffset)
-		if endLine < startLine {
-			endLine = startLine
-		}
+		endLine := max(lineByOffset(starts, endOffset), startLine)
 
 		for ln := startLine; ln <= endLine; ln++ {
 			if _, ok := seen[ln]; ok {

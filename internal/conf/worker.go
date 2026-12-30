@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/gonotelm-lab/gonotelm/internal/conf/shared"
+	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/adapter/websearch/tavily"
 	llmchat "github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/chat"
 	text2audio "github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/text2audio"
 	text2image "github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/text2image"
@@ -24,12 +25,14 @@ const (
 type WorkerConfig struct {
 	shared.InfraConfig
 
-	DeployEnv string               `toml:"deployEnv"`
-	Studio    StudioConfig         `toml:"studio"`
-	Logging   shared.LoggingConfig `toml:"logging"`
-	Flow      shared.FlowConfig    `toml:"flow"`
-	Worker    WorkerPoolConfig     `toml:"worker"`
-	OtelTrace trace.Config         `toml:"otelTrace"`
+	DeployEnv    string               `toml:"deployEnv"`
+	Studio       StudioConfig         `toml:"studio"`
+	Logging      shared.LoggingConfig `toml:"logging"`
+	Flow         shared.FlowConfig    `toml:"flow"`
+	Worker       WorkerPoolConfig     `toml:"worker"`
+	OtelTrace    trace.Config         `toml:"otelTrace"`
+	SourceSearch SourceSearchConfig   `toml:"sourceSearch"`
+	WebSearch    WebSearchConfig      `toml:"webSearch"`
 }
 
 func (c *WorkerConfig) IsDev() bool {
@@ -148,4 +151,30 @@ func (c *WorkerConfig) init() {
 
 func WorkerGlobal() *WorkerConfig {
 	return workerGlobal
+}
+
+type SourceSearchConfig struct {
+	FastResearch struct {
+		MaxRound      int              `toml:"maxRound"`
+		ModelProvider llmchat.Provider `toml:"modelProvider"`
+		Model         string           `toml:"model"`
+	} `toml:"fastResearch"`
+}
+
+type WebSearchConfig struct {
+	Type string `toml:"type"`
+
+	Tavily struct {
+		Host   string `toml:"host"`
+		APIKey string `toml:"apiKey"`
+	} `toml:"tavily"`
+}
+
+func (c *WebSearchConfig) Any() any {
+	switch c.Type {
+	case "tavily":
+		return tavily.Config{Host: c.Tavily.Host, APIKey: c.Tavily.APIKey}
+	}
+
+	return nil
 }

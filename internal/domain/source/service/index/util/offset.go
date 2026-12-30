@@ -189,10 +189,7 @@ func locateChunkStartByForwardScan(source, chunk string, scanStart, prevEnd int)
 }
 
 func longestSuffixPrefixOverlap(left, right string) int {
-	max := len(left)
-	if len(right) < max {
-		max = len(right)
-	}
+	max := min(len(right), len(left))
 
 	for size := max; size > 0; size-- {
 		if left[len(left)-size:] == right[:size] {

@@ -3,28 +3,28 @@ package notebook
 import (
 	"context"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
 	notebookentity "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/entity"
 	notebookerrors "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/errors"
 	notebookrepo "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/repository"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
 // ConfirmCoverUploadHandler 把上传完成的在途 key 转为生效封面。
 type ConfirmCoverUploadHandler struct {
 	*baseHandler
-	distLock adapter.DistributedLock
+	distLock port.DistributedLock
 }
 
 func NewConfirmCoverUploadHandler(
 	notebookRepo notebookrepo.Repository,
 	notebookAccessService *notebookservice.AccessService,
 	userRepo identrepo.UserRepository,
-	objectStore adapter.ObjectStore,
-	distLock adapter.DistributedLock,
+	objectStore port.ObjectStore,
+	distLock port.DistributedLock,
 ) *ConfirmCoverUploadHandler {
 	h := &ConfirmCoverUploadHandler{
 		baseHandler: newBaseHandler(notebookRepo, notebookAccessService, userRepo, objectStore).withObjectStore(objectStore),

@@ -5,7 +5,6 @@ import (
 
 	artifactapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/artifact"
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/cleanup"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
 	chatrepo "github.com/gonotelm-lab/gonotelm/internal/domain/chat/repository"
 	notebookrepo "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/repository"
@@ -13,6 +12,7 @@ import (
 	sourcerepo "github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 )
 
 // Deps 产物接口所需依赖，由外层 notelm.ServerDeps 裁剪后传入
@@ -28,9 +28,9 @@ type Deps struct {
 	FlowClient            flow.TaskClient
 	Poller                artifactapp.Poller
 	EventBus              eventbus.Publisher
-	TitleMaker            adapter.TitleMaker
-	ObjectStore           adapter.ObjectStore
-	KeyFactory            adapter.StoreKeyFactory
+	TitleMaker            port.TitleMaker
+	ObjectStore           port.ObjectStore
+	KeyFactory            port.StoreKeyFactory
 	Cleaner               *cleanup.Cleaner
 }
 

@@ -14,8 +14,6 @@ import (
 //go:embed testdata/qwen.text2audio
 var testQwenText2AudioScript string
 
-func ptrInt64(v int64) *int64 { return &v }
-
 func TestNewScriptedCharacterPriceProvider_CompilesQwenScript(t *testing.T) {
 	_, err := NewScriptedCharacterPriceProvider(testQwenText2AudioScript)
 	require.NoError(t, err)
@@ -38,7 +36,7 @@ func TestScriptedCharacterPriceProvider_QwenModels(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.model, func(t *testing.T) {
 			got, err := p.Provide(context.Background(), tc.model, text2audio.RecordUsage{
-				Characters: ptrInt64(1),
+				Characters: new(int64(1)),
 			})
 			require.NoError(t, err)
 			want := decimal.RequireFromString(tc.want)
@@ -67,7 +65,7 @@ func TestCharacterBasedMeter_CalculateBy10kCharacters(t *testing.T) {
 		context.Background(),
 		text2audio.Text2AudioQwen,
 		"qwen-audio-3.0-tts-flash",
-		text2audio.RecordUsage{Characters: ptrInt64(10_000)},
+		text2audio.RecordUsage{Characters: new(int64(10_000))},
 	)
 	require.NoError(t, err)
 	require.NotNil(t, total)
@@ -132,7 +130,7 @@ func TestStandardMeter_RoutesCharacterProviders(t *testing.T) {
 		context.Background(),
 		text2audio.Text2AudioQwen,
 		"cosyvoice-v3.5-plus",
-		text2audio.RecordUsage{Characters: ptrInt64(10_000)},
+		text2audio.RecordUsage{Characters: new(int64(10_000))},
 	)
 	require.NoError(t, err)
 	assert.True(t, decimal.RequireFromString("1.5").Equal(*total))
@@ -141,7 +139,7 @@ func TestStandardMeter_RoutesCharacterProviders(t *testing.T) {
 		context.Background(),
 		text2audio.Text2AudioMiniMax,
 		"minimax-tts",
-		text2audio.RecordUsage{Characters: ptrInt64(5_000)},
+		text2audio.RecordUsage{Characters: new(int64(5_000))},
 	)
 	require.NoError(t, err)
 	assert.True(t, decimal.RequireFromString("1").Equal(*total))

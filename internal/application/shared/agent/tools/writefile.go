@@ -40,8 +40,8 @@ func NewWriteFileTool(sb sandboxentity.Sandbox) *WriteFileTool {
 var _ tool.InvokableTool = &WriteFileTool{}
 
 type WriteFileToolInput struct {
-	Path    string `json:"path"    jsonschema:"title=file path in sandbox,description=The absolute path of the file to write in the sandbox"`
-	Content string `json:"content" jsonschema:"title=file content,description=The full content to write into the file, overwriting existing content"`
+	Path    string `json:"path"    jsonschema_description:"The absolute path of the file to write in the sandbox"`
+	Content string `json:"content" jsonschema_description:"The full content to write into the file, overwriting existing content"`
 }
 
 func (t *WriteFileTool) Info(ctx context.Context) (*schema.ToolInfo, error) {

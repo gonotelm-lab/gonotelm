@@ -4,11 +4,11 @@ import (
 	"context"
 
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/storekey"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/identity/entity"
 	identityrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
 	identityservice "github.com/gonotelm-lab/gonotelm/internal/domain/identity/service"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgerrors "github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
@@ -26,7 +26,7 @@ type SetUserStatusHandler struct {
 func NewSetUserStatusHandler(
 	userService *identityservice.UserService,
 	userRepo identityrepo.UserRepository,
-	objectStore adapter.ObjectPublicURLer,
+	objectStore port.ObjectPublicURLer,
 ) *SetUserStatusHandler {
 	return &SetUserStatusHandler{
 		userService:      userService,

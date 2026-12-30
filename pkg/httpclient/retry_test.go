@@ -258,7 +258,7 @@ func TestRetryRoundTripper_ClosesBodyBeforeRetry(t *testing.T) {
 		t.Fatalf("expected 3 calls, got %d", calls)
 	}
 	// 前两次的失败响应 body 必须在各自调用结束后被关闭
-	for i := 0; i < 2; i++ {
+	for i := range 2 {
 		if closedAt[i] != i+1 {
 			t.Fatalf("body of attempt %d closed at call %d, want %d", i+1, closedAt[i], i+1)
 		}

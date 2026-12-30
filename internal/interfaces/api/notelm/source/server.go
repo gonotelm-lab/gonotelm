@@ -3,18 +3,18 @@ package source
 import (
 	sourceapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/source"
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/cleanup"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
 	sourcerepo "github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 )
 
 // Deps 来源接口所需依赖，由外层 notelm.ServerDeps 裁剪后传入
 type Deps struct {
 	SourceRepo            sourcerepo.Repository
 	NotebookAccessService *notebookservice.AccessService
-	ObjectStore           adapter.ObjectStore
-	KeyFactory            adapter.StoreKeyFactory
+	ObjectStore           port.ObjectStore
+	KeyFactory            port.StoreKeyFactory
 	SourceDocRepo         sourcerepo.SourceDocRepository
 	EventBus              eventbus.Publisher
 	Cleaner               *cleanup.Cleaner

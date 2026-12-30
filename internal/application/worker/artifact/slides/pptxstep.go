@@ -27,7 +27,7 @@ import (
 const checkPPTXValidToolName = "CheckPPTX"
 
 type checkPPTXToolInput struct {
-	Filename string `json:"filename" jsonschema_description:"title=targe file path,description=The target file path"`
+	Filename string `json:"filename" jsonschema_description:"The target file path"`
 }
 
 // pptxStep 在沙箱中生成 PPTX 并上传。

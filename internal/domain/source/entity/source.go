@@ -7,12 +7,12 @@ import (
 	"strings"
 
 	"github.com/gabriel-vasile/mimetype"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	coreentity "github.com/gonotelm-lab/gonotelm/internal/core/entity"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/entity/vo"
 	sourceerr "github.com/gonotelm-lab/gonotelm/internal/domain/source/errors"
 	sourceevent "github.com/gonotelm-lab/gonotelm/internal/domain/source/event"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	pkgstring "github.com/gonotelm-lab/gonotelm/pkg/string"
 )
@@ -167,7 +167,7 @@ func (p *UploadFileParams) validate() error {
 func (s *Source) UploadFile(
 	ctx context.Context,
 	params *UploadFileParams,
-	keyFactory adapter.StoreKeyFactory,
+	keyFactory port.StoreKeyFactory,
 ) error {
 	if err := s.checkUploadable(); err != nil {
 		return err
@@ -195,7 +195,7 @@ func (s *Source) UploadFile(
 	return nil
 }
 
-func (s *Source) UploadParsedContent(keyFactory adapter.StoreKeyFactory) error {
+func (s *Source) UploadParsedContent(keyFactory port.StoreKeyFactory) error {
 	storeKey, err := keyFactory.New(s.parsedContentObjectPath(), false)
 	if err != nil {
 		return errors.WithMessage(err, "create parsed content store key failed")
@@ -241,7 +241,7 @@ func (s *Source) CheckProcessable(p *CheckProcessableParams) error {
 	return nil
 }
 
-// fileObjectPath 只产出桶内路径；桶名由 adapter.StoreKeyFactory 补齐。
+// fileObjectPath 只产出桶内路径；桶名由 port.StoreKeyFactory 补齐。
 func (s *Source) fileObjectPath(params *UploadFileParams) string {
 	var (
 		notebookId = s.NotebookId.String()
@@ -252,7 +252,7 @@ func (s *Source) fileObjectPath(params *UploadFileParams) string {
 	return fmt.Sprintf("file/%s/%s%s", notebookId, sourceId, ext)
 }
 
-// parsedContentObjectPath 只产出桶内路径；桶名由 adapter.StoreKeyFactory 补齐。
+// parsedContentObjectPath 只产出桶内路径；桶名由 port.StoreKeyFactory 补齐。
 func (s *Source) parsedContentObjectPath() string {
 	const parsedContentStorePrefix = "parsed_file/"
 	var (

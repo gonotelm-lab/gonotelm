@@ -37,7 +37,7 @@ func (h *CreateChatHandler) Handle(ctx context.Context, cmd *CreateChatCommand) 
 	if err != nil {
 		return nil, errors.WithMessagef(err, "get notebook failed, notebook_id=%s", cmd.NotebookId)
 	}
-	if err := access.CanViewReturnErr(); err != nil {
+	if err := access.CanView(); err != nil {
 		return nil, err
 	}
 

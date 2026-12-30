@@ -2,6 +2,7 @@ package text2image
 
 import (
 	"context"
+	"maps"
 	"time"
 
 	pkgt2i "github.com/gonotelm-lab/multimodal/image"
@@ -72,9 +73,7 @@ func buildEndRecord(
 		r.Parameters = toText2ImageParameters(input.Request)
 	}
 	if output != nil && output.Response != nil {
-		for k, v := range output.Response.Extras {
-			r.Metadatas[k] = v
-		}
+		maps.Copy(r.Metadatas, output.Response.Extras)
 		r.Usage = toRecordUsage(output.Response.Extras)
 	}
 	return r

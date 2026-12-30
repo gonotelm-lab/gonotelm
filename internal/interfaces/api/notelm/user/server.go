@@ -2,17 +2,17 @@ package user
 
 import (
 	userapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/identity/user"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
 	identityservice "github.com/gonotelm-lab/gonotelm/internal/domain/identity/service"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 )
 
 // Deps 账号资料接口所需依赖，由外层 notelm.ServerDeps 裁剪后传入
 type Deps struct {
 	UserRepo    identrepo.UserRepository
 	UserService *identityservice.UserService
-	ObjectStore adapter.ObjectStore
-	KeyFactory  adapter.StoreKeyFactory
+	ObjectStore port.ObjectStore
+	KeyFactory  port.StoreKeyFactory
 }
 
 // Server 账号资料接口的处理器集合

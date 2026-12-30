@@ -50,7 +50,7 @@ func TestNew(t *testing.T) {
 		t.Fatalf("bitmap count bytes = %v, want %v", bm.bits[alignedBytes:], countBytes)
 	}
 
-	for i := 0; i < alignedBytes; i++ {
+	for i := range alignedBytes {
 		if bm.bits[i] != 0 {
 			t.Fatalf("bitmap content byte[%d] = %d, want 0", i, bm.bits[i])
 		}

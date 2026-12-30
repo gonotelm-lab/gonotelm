@@ -6,7 +6,6 @@ import (
 
 	notebookapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/notebook"
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/storekey"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	favouriterepo "github.com/gonotelm-lab/gonotelm/internal/domain/favourite/repository"
 	idententity "github.com/gonotelm-lab/gonotelm/internal/domain/identity/entity"
@@ -14,6 +13,7 @@ import (
 	notebookentity "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/entity"
 	notebookrepo "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/repository"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	pkgslices "github.com/gonotelm-lab/gonotelm/pkg/slices"
@@ -34,7 +34,7 @@ func NewListNotebooksHandler(
 	notebookRepo notebookrepo.Repository,
 	notebookAccessService *notebookservice.AccessService,
 	userRepo identrepo.UserRepository,
-	objectPublicUrler adapter.ObjectPublicURLer,
+	objectPublicUrler port.ObjectPublicURLer,
 ) *ListNotebooksHandler {
 	return &ListNotebooksHandler{
 		baseHandler:           newBaseHandler(favouriteRepo),
@@ -113,7 +113,7 @@ func (h *ListNotebooksHandler) Handle(
 			items = append(items, item)
 			continue
 		}
-		if !access.CanView() {
+		if !access.Viewable() {
 			items = append(items, item)
 			continue
 		}

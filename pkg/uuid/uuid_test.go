@@ -60,7 +60,7 @@ func TestMonotonic(t *testing.T) {
 	}
 
 	// check uuids is asc order
-	for i := 0; i < 999; i++ {
+	for i := range 999 {
 		if i%50 == 0 {
 			// print timestamp
 			t.Logf("%d: %d", i, uuids[i].Time().UnixMilli())

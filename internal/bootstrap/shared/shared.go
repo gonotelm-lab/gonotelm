@@ -5,10 +5,12 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"slices"
 
 	confshared "github.com/gonotelm-lab/gonotelm/internal/conf/shared"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
-	infraadapter "github.com/gonotelm-lab/gonotelm/internal/infrastructure/adapter"
+	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/adapter/objectstore"
+	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/adapter/recorder"
+	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/adapter/redislock"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/cache"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/cache/redis"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/database"
@@ -30,6 +32,7 @@ import (
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/storage/minio"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/vectordb"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/vectordb/milvus"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 
 	embedcache "github.com/cloudwego/eino-ext/components/embedding/cache"
 	einoembed "github.com/cloudwego/eino/components/embedding"
@@ -44,8 +47,8 @@ type Infra struct {
 	MessageQueue           *mq.MessageQueue
 	Storage                storage.Storage
 	PublicStorage          storage.PublicReadStorage
-	ObjectStore            adapter.ObjectStore
-	KeyFactory             adapter.StoreKeyFactory
+	ObjectStore            port.ObjectStore
+	KeyFactory             port.StoreKeyFactory
 	LLMGateway             *llmchat.Gateway
 	LLMBillingMeter        llmchatbilling.Meter
 	EmbeddingGateway       *embedding.EmbeddingGateway
@@ -56,7 +59,7 @@ type Infra struct {
 	Text2Image             *text2image.Text2ImageGateway
 	Text2Audio             *text2audio.Text2AudioGateway
 	SandboxGateway         *sandbox.Gateway
-	DistLock               adapter.DistributedLock
+	DistLock               port.DistributedLock
 	Redis                  redisv9.UniversalClient
 
 	closers []io.Closer
@@ -123,7 +126,7 @@ func initRedis(_ context.Context, cfg *confshared.InfraConfig, infra *Infra) err
 	}))
 	infra.Redis = redisClient
 	infra.Cache = redis.NewCache(redisClient)
-	infra.DistLock = infraadapter.NewRedisDistributedLock(redisClient)
+	infra.DistLock = redislock.New(redisClient)
 
 	return nil
 }
@@ -155,20 +158,20 @@ func initStorage(_ context.Context, cfg *confshared.InfraConfig, infra *Infra) e
 	}
 	infra.PublicStorage = publicStorage
 
-	infra.ObjectStore = infraadapter.NewObjectStore(privateStorage, publicStorage)
-	infra.KeyFactory = infraadapter.NewStoreKeyFactory(privateStorage, publicStorage)
+	infra.ObjectStore = objectstore.New(privateStorage, publicStorage)
+	infra.KeyFactory = objectstore.NewStoreKeyFactory(privateStorage, publicStorage)
 
 	return nil
 }
 
 func initLLMGateway(ctx context.Context, cfg *confshared.InfraConfig, infra *Infra) error {
 	// create llm recorder
-	recorder := infraadapter.NewLLMRecorderAdapter(
+	llmRecorder := recorder.NewLLM(
 		infra.OlapDatabase.LLMLogStore,
 		infra.LLMBillingMeter,
 	)
 	llmGateway, err := llmchat.New(ctx, &cfg.Provider,
-		llmchat.WithRecorder(recorder),
+		llmchat.WithRecorder(llmRecorder),
 		llmchat.WithRecordTruncate(cfg.LLMRecord.TruncateEnabled()),
 	)
 	if err != nil {
@@ -234,11 +237,11 @@ func initEmbedding(_ context.Context, cfg *confshared.InfraConfig, infra *Infra)
 	if infra.Redis != nil {
 		embedCacher = embedding.NewRedisCacher(infra.Redis)
 	}
-	recorder := infraadapter.NewEmbeddingRecorderAdapter(infra.OlapDatabase.EmbeddingLogStore, infra.EmbeddingBillingMeter)
+	embeddingRecorder := recorder.NewEmbedding(infra.OlapDatabase.EmbeddingLogStore, infra.EmbeddingBillingMeter)
 	embeddingGateway, err := embedding.NewEmbeddingGateway(
 		&cfg.Embedding,
 		embedCacher,
-		embedding.WithRecorder(recorder),
+		embedding.WithRecorder(embeddingRecorder),
 	)
 	if err != nil {
 		return fmt.Errorf("embedding gateway: %w", err)
@@ -255,13 +258,13 @@ func initEmbedding(_ context.Context, cfg *confshared.InfraConfig, infra *Infra)
 }
 
 func initText2Image(_ context.Context, cfg *confshared.InfraConfig, infra *Infra) error {
-	recorder := infraadapter.NewText2ImageRecorderAdapter(
+	text2ImageRecorder := recorder.NewText2Image(
 		infra.OlapDatabase.Text2ImageLogStore,
 		infra.Text2ImageBillingMeter,
 	)
 	text2imageGateway, err := text2image.NewText2ImageGateway(
 		&cfg.Text2Image,
-		text2image.WithRecorder(recorder),
+		text2image.WithRecorder(text2ImageRecorder),
 	)
 	if err != nil {
 		return fmt.Errorf("text2image gateway: %w", err)
@@ -272,13 +275,13 @@ func initText2Image(_ context.Context, cfg *confshared.InfraConfig, infra *Infra
 }
 
 func initText2Audio(_ context.Context, cfg *confshared.InfraConfig, infra *Infra) error {
-	recorder := infraadapter.NewText2AudioRecorderAdapter(
+	text2AudioRecorder := recorder.NewText2Audio(
 		infra.OlapDatabase.Text2AudioLogStore,
 		infra.Text2AudioBillingMeter,
 	)
 	text2audioGateway, err := text2audio.NewText2AudioGateway(
 		&cfg.Text2Audio,
-		text2audio.WithRecorder(recorder),
+		text2audio.WithRecorder(text2AudioRecorder),
 	)
 	if err != nil {
 		return fmt.Errorf("text2audio gateway: %w", err)
@@ -381,8 +384,8 @@ func NewInfraWith(
 	infra := &Infra{}
 	defer func() {
 		if finalErr != nil { // on failure, close whatever was already built
-			for i := len(infra.closers) - 1; i >= 0; i-- {
-				if err := infra.closers[i].Close(); err != nil {
+			for _, v := range slices.Backward(infra.closers) {
+				if err := v.Close(); err != nil {
 					slog.Error("close error", "err", err)
 				}
 			}
@@ -437,8 +440,8 @@ func componentSet(components []Component) map[Component]struct{} {
 
 func (s *Infra) Close(ctx context.Context) error {
 	// in reverse order
-	for i := len(s.closers) - 1; i >= 0; i-- {
-		if err := s.closers[i].Close(); err != nil {
+	for _, v := range slices.Backward(s.closers) {
+		if err := v.Close(); err != nil {
 			slog.Error("close error", "err", err)
 		}
 	}

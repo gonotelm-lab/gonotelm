@@ -149,7 +149,7 @@ func shouldUseFormMarkdown(content string) bool {
 			continue
 		}
 
-		for _, token := range strings.Fields(trimmed) {
+		for token := range strings.FieldsSeq(trimmed) {
 			totalNonTableTokens++
 			if len([]rune(token)) == 1 {
 				singleRuneNonTableTokens++
@@ -395,10 +395,7 @@ func extractFormContentFromWords(words []pdfRect) (string, bool) {
 		return "", false
 	}
 
-	adaptiveMaxColumns := int(20 * (pageWidth / 612))
-	if adaptiveMaxColumns < 15 {
-		adaptiveMaxColumns = 15
-	}
+	adaptiveMaxColumns := max(int(20*(pageWidth/612)), 15)
 	if len(globalColumns) > adaptiveMaxColumns {
 		return "", false
 	}
@@ -734,7 +731,7 @@ func isBoldFont(fontName string) bool {
 }
 
 func hasMarkdownHeading(content string) bool {
-	for _, line := range strings.Split(content, "\n") {
+	for line := range strings.SplitSeq(content, "\n") {
 		trimmed := strings.TrimSpace(line)
 		if strings.HasPrefix(trimmed, "# ") ||
 			strings.HasPrefix(trimmed, "## ") ||
@@ -822,10 +819,7 @@ func detectFormAdaptiveTolerance(positions []float64) float64 {
 	}
 
 	sort.Float64s(gaps)
-	p70Idx := int(float64(len(gaps)) * 0.70)
-	if p70Idx < 0 {
-		p70Idx = 0
-	}
+	p70Idx := max(int(float64(len(gaps))*0.70), 0)
 	if p70Idx >= len(gaps) {
 		p70Idx = len(gaps) - 1
 	}

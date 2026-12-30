@@ -3,27 +3,27 @@ package notebook
 import (
 	"context"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
 	notebookentity "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/entity"
 	notebookrepo "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/repository"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
 // DeleteCoverHandler 清除生效封面与在途 key。
 type DeleteCoverHandler struct {
 	*baseHandler
-	distLock adapter.DistributedLock
+	distLock port.DistributedLock
 }
 
 func NewDeleteCoverHandler(
 	notebookRepo notebookrepo.Repository,
 	notebookAccessService *notebookservice.AccessService,
 	userRepo identrepo.UserRepository,
-	objectStore adapter.ObjectStore,
-	distLock adapter.DistributedLock,
+	objectStore port.ObjectStore,
+	distLock port.DistributedLock,
 ) *DeleteCoverHandler {
 	h := &DeleteCoverHandler{
 		baseHandler: newBaseHandler(notebookRepo, notebookAccessService, userRepo, objectStore).withObjectStore(objectStore),

@@ -76,7 +76,7 @@ func TestNotebookMemberStoreDeleteByNotebookId(t *testing.T) {
 		notebookId := database.Id(uuid.NewV7())
 		now := nowMilli()
 
-		for i := 0; i < 2; i++ {
+		for range 2 {
 			So(store.Upsert(ctx, &schema.NotebookMember{
 				Id:         database.Id(uuid.NewV7()),
 				NotebookId: notebookId,

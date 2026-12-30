@@ -9,7 +9,6 @@ import (
 	pin "github.com/gonotelm-lab/gonotelm/internal/application/notelm/pin/eventhandle"
 	source "github.com/gonotelm-lab/gonotelm/internal/application/notelm/source/eventhandle"
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/cleanup"
-	adapterdefine "github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
 	chatrepo "github.com/gonotelm-lab/gonotelm/internal/domain/chat/repository"
 	notebookrepo "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/repository"
@@ -18,6 +17,7 @@ import (
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
 	llmchat "github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/chat"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 )
 
 type Deps struct {
@@ -27,7 +27,7 @@ type Deps struct {
 	PinRepo      pinrepo.Repository
 
 	SourceRepo    sourcerepo.Repository
-	ObjectStore   adapterdefine.ObjectStore
+	ObjectStore   port.ObjectStore
 	SourceDocRepo sourcerepo.SourceDocRepository
 
 	ChatRepo               chatrepo.ChatRepository

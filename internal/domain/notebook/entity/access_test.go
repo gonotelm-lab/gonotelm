@@ -11,10 +11,10 @@ func TestAccessCanAcceptAsMember(t *testing.T) {
 	ownerId := valobj.NewUid()
 	access := &Access{Notebook: &Notebook{OwnerId: ownerId}}
 
-	assert.False(t, access.CanAcceptAsMember(ownerId))
-	assert.True(t, access.CanAcceptAsMember(valobj.NewUid()))
-	assert.False(t, access.CanAcceptAsMember(valobj.Uid{}))
-	assert.False(t, (*Access)(nil).CanAcceptAsMember(ownerId))
+	assert.False(t, access.Memberizable(ownerId))
+	assert.True(t, access.Memberizable(valobj.NewUid()))
+	assert.False(t, access.Memberizable(valobj.Uid{}))
+	assert.False(t, (*Access)(nil).Memberizable(ownerId))
 }
 
 func TestNotebookCanPinBy(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"flag"
 	"log/slog"
 
-	"github.com/gonotelm-lab/gonotelm/internal/bootstrap"
+	"github.com/gonotelm-lab/gonotelm/internal/bootstrap/notelm"
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
 	pkglog "github.com/gonotelm-lab/gonotelm/pkg/log"
 )
@@ -46,7 +46,7 @@ func run() error {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	app, err := bootstrap.NewNotelm(ctx, conf.NotelmGlobal())
+	app, err := notelm.New(ctx, conf.NotelmGlobal())
 	if err != nil {
 		return err
 	}

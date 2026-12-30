@@ -4,8 +4,8 @@ import (
 	"context"
 	"io"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/entity"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 
 	docxparser "github.com/cloudwego/eino-ext/components/document/parser/docx"
 	einoparser "github.com/cloudwego/eino/components/document/parser"
@@ -19,10 +19,10 @@ import (
 )
 
 type FileObjectParser struct {
-	imageInterpreter adapter.ImageInterpreter
+	imageInterpreter port.ImageInterpreter
 }
 
-func NewFileObjectHandler(imageInterpreter adapter.ImageInterpreter) *FileObjectParser {
+func NewFileObjectHandler(imageInterpreter port.ImageInterpreter) *FileObjectParser {
 	return &FileObjectParser{imageInterpreter: imageInterpreter}
 }
 
@@ -93,7 +93,7 @@ func doParser(ctx context.Context, reader io.Reader,
 
 type imageFileObjectParser struct {
 	mimeType    string
-	interpreter adapter.ImageInterpreter
+	interpreter port.ImageInterpreter
 }
 
 func (p *imageFileObjectParser) Parse(

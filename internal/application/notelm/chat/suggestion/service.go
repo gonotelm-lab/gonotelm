@@ -10,7 +10,6 @@ import (
 
 	"github.com/gonotelm-lab/gonotelm/internal/application/notelm/chat/util"
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/chat/entity"
 	domainerr "github.com/gonotelm-lab/gonotelm/internal/domain/chat/errors"
@@ -20,6 +19,7 @@ import (
 	sourceentity "github.com/gonotelm-lab/gonotelm/internal/domain/source/entity"
 	sourcerepo "github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
 	llmchat "github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/chat"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgjson "github.com/gonotelm-lab/gonotelm/pkg/encoding/json"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	"github.com/gonotelm-lab/gonotelm/pkg/safe"
@@ -48,7 +48,7 @@ func suggestionLockKey(chatId valobj.Id) string {
 
 type Service struct {
 	rootCtx            context.Context
-	distLock           adapter.DistributedLock
+	distLock           port.DistributedLock
 	suggestionRepo     chatrepo.SuggestionRepository
 	messageRepo        chatrepo.MessageRepository
 	messageContextRepo chatrepo.ContextMessageRepository
@@ -59,7 +59,7 @@ type Service struct {
 
 func NewService(
 	rootCtx context.Context,
-	distLock adapter.DistributedLock,
+	distLock port.DistributedLock,
 	suggestionRepo chatrepo.SuggestionRepository,
 	messageRepo chatrepo.MessageRepository,
 	messageContextRepo chatrepo.ContextMessageRepository,

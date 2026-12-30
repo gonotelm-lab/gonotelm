@@ -48,6 +48,7 @@ func Open(cfg *sql.Config) (*database.Dao, error) {
 		NewArtifactStoreImpl(db),
 		NewArtifactStylePreviewStoreImpl(db),
 		NewWorkerCheckpointStoreImpl(db),
+		NewSourceSearchStoreImpl(db),
 		NewInitJobStoreImpl(db),
 		NewUserStoreImpl(db),
 		NewUserIdentityStoreImpl(db),

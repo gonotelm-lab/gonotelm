@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sync"
 	"testing"
 
@@ -48,8 +49,8 @@ func (m *toolThenFinalModel) Generate(
 	in []*schema.Message,
 	opts ...einomodel.Option,
 ) (*schema.Message, error) {
-	for i := len(in) - 1; i >= 0; i-- {
-		if in[i].Role == schema.Tool {
+	for _, i := range slices.Backward(in) {
+		if i.Role == schema.Tool {
 			return assistantMsg("done", nil), nil
 		}
 	}

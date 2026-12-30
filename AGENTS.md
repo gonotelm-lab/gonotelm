@@ -9,12 +9,13 @@ Go with a clean/layered architecture. Hertz (HTTP), PostgreSQL, Redis, Milvus (v
 Dependencies point inward, toward `core`:
 
 ```
-cmd → bootstrap → interfaces → application → domain → core
-                        ↘ infrastructure ↗        pkg (standalone; internal/ never imports it)
+cmd → bootstrap → interfaces → application → domain → port → core
+                        ↘ infrastructure ↗         pkg (standalone; internal/ never imports it)
 ```
 
 - `internal/core` imports no other internal package.
-- `internal/domain/<domain>` imports only `core` and `pkg` — never `infrastructure`, `application`, or `interfaces`.
+- `internal/port` holds only capability interface definitions; it imports only `core` and `pkg`.
+- `internal/domain/<domain>` imports only `core`, `port`, and `pkg` — never `infrastructure`, `application`, or `interfaces`.
 - `pkg/` never imports `internal/`.
 - Infrastructure appears only in `application`, `interfaces`, and `bootstrap`.
 
@@ -33,7 +34,7 @@ internal/
     entity/               entity base Base: Id / times / deleted / buffered domain events (AddEvent, PullEvents)
     valobj/               value objects: Id, Uid, Time, StoreKey
     event/                Event interface and Category (inprocess | interprocess)
-    adapter/              ports to outside capabilities: ObjectStore, Summarizer, TitleMaker, ImageInterpreter, DistributedLock
+  port/                   capability port interfaces only: ObjectStore, Summarizer, TitleMaker, ImageInterpreter, DistributedLock, Mailer, PasswordHasher
   domain/<domain>/        pure business logic; domains = artifact, chat, favourite, identity, notebook, pin, sandbox, source, worker
     entity/ vo/           aggregates and value objects; constructors validate (NewNotebook returns error), mutations call AddEvent
     repository/           interfaces and PageListSpec only — implementations always live in infrastructure
@@ -56,16 +57,16 @@ internal/
     llm/                  chat, embedding, rerank, text2audio, text2image clients
     sandbox/              OpenSandbox execution environment (used by slides / video generation)
     flow/                 long-task queue client (Submit / Get / Cancel)
-    adapter/              implementations of the core/adapter ports (object storage, summarizer, title, image interpretation, distributed lock)
+    adapter/              per-capability packages implementing port interfaces (objectstore, summarizer, titlemaker, imageinterpreter, redislock, mailer, password, recorder)
     eventbus/             routes by event.Category(): inprocess dispatches locally, interprocess goes to MQ; CompositeEventBus is the single publish entry point
   interfaces/             delivery layer
     api/notelm/           composition root: builds Hertz, mounts /api/v1 groups, delegates to one sub-package per domain
       auth|notebook|source|chat|studio|user|favourite/   one Server + Deps per domain, owns its handlers and routes
       schema/             request/response DTOs shared by every sub-package
-    entrypoint/worker/    decodes a flow task into contract.WorkerInput and calls into application
+    entrypoint/worker/artifact/ decodes a flow task into contract.WorkerInput and calls into application
     event/                per-process event handler registration (notelm in-process, sourcejob over MQ)
   conf/                   one config struct per binary, loading etc/<binary>.toml.tpl with env substitution; shared/ holds the common InfraConfig
-  bootstrap/              composition root: New<Binary> wires infra → repository → service → handler → interfaces in order
+  bootstrap/              composition root, one package per binary: New wires infra → repository → service → handler → interfaces in order
     shared/                Infra component registry; NewInfraWith builds the requested Components and closes them together
 
 pkg/                      business-agnostic reusable libraries: agent, llm, pipeline, batch, errors, trace, http, testsuite…
@@ -87,11 +88,11 @@ assets/                   slides templates, artifact preview images, opensandbox
 - **Object URLs are never persisted**: only the encoded `StoreKey` is stored (mapper); every URL is resolved per request. Public-read assets (avatars, style previews) use `adapter.ObjectPublicURLer.PublicURL`; private ones (source content, artifact results) use `PresignGet`. A resolve failure normally degrades to an empty URL plus a WARN, not an API error.
 - **API never resolves StoreKey → URL**: application handlers return response views that already carry complete URLs (e.g. `AvatarURL`, `ContentUrl`, `PreviewUrl`). The HTTP layer only maps app results into `schema` DTOs — no `PublicURL` / `PresignGet` / `AttachStorageURL` in `interfaces/api`. `ObjectStore` may still appear on API `Deps` solely to construct app handlers (upload / delete / presign); handler methods must not call it.
 - **Error codes**: 100xxx notebook, 101xxx chat, 102xxx artifact, 103xxx source, 104xxx worker, 105xxx sandbox, 106xxx identity, 107xxx pin, 108xxx favourite. Each is declared as `errors.ErrXxx.ErrCode(n).Msg(…)`, so its HTTP status is inherited from the builtin it derives from.
-- **Wiring**: `ServerDeps` in the root `server.go` is the only injection surface — add the repo field there, build it in `bootstrap/notelm.go`, map it into the sub-package's `Deps` in the root `NewServer`, and construct the application handler in that sub-package's `NewServer`. There is no route manifest to update.
+- **Wiring**: `ServerDeps` in the root `server.go` is the only injection surface — add the repo field there, build it in `bootstrap/notelm/notelm.go`, map it into the sub-package's `Deps` in the root `NewServer`, and construct the application handler in that sub-package's `NewServer`. There is no route manifest to update.
 
 ## Cross-process flows
 
-- **Artifact generation**: notelm's `GenerateArtifactHandler` builds `contract.WorkerInput` via `buildWorkerInput` and submits a long task with `flow.Submit` → worker's `entrypoint/worker` decodes it and dispatches on `kind` into `application/worker/artifact/<kind>`; results come back as `WorkerOutput`, and notelm's `artifact/syncer` polls flow task state and persists it.
+- **Artifact generation**: notelm's `GenerateArtifactHandler` builds `contract.WorkerInput` via `buildWorkerInput` and submits a long task with `flow.Submit` → worker's `entrypoint/worker/artifact` decodes it and dispatches on `kind` into `application/worker/artifact/<kind>`; results come back as `WorkerOutput`, and notelm's `artifact/syncer` polls flow task state and persists it.
 - **Source ingestion**: notelm publishes the inter-process `source.preparation` event → sourcejob's `PrepareSourceHandler` parses, chunks, and embeds it into Milvus, then emits domain events back.
 - **Event publishing**: entities call `AddEvent` inside their mutation methods; handlers call `PullEvents()` after a successful `Save` and hand the events to the eventbus. A publish failure is logged only — it never rolls back saved data.
 
@@ -131,9 +132,9 @@ Type and field names stay English (`Password`); this section governs the Chinese
   - Application Handler / `interfaces` Server method names are product-facing and need not use the `PageList` prefix (e.g. `ListNotebooks` may still call `PageListByOwner`).
 - **No JOIN in Store**: each Store under `infrastructure/database` queries only its own table (single-table `WHERE` / `IN` are fine; no `JOIN` / `Joins` / cross-table `FROM a, b`). Assemble cross-table results in `infrastructure/repository` (or application) with multiple single-table queries; when filtering by another table's columns, load ids first then `IN`, or denormalize the needed column onto this table (and keep the write path consistent) — never JOIN inside a Store.
 - **Every DAO file ships with a test file.** A data-access implementation gets a paired `<file>_test.go` in the same package — `postgres/notebookstore.go` → `notebookstore_test.go`, `cache/redis/suggestion.go` → `suggestion_test.go`, `olap/clickhouse/llmlogstore.go` → `llmlogstore_test.go`. The package's `main_test.go` holds a `TestMain` that builds a throwaway database from the `TEST_GONOTELM_*` env vars through `pkg/testsuite/{sql,redis,clickhouse}`, applies the same goose migrations as `cmd/migrate`, and exposes `testXxxStore` values to the tests; `open_test.go` covers the wiring. Assertions use goconvey (`Convey` / `So`); `Convey` descriptions are written in English, comments stay Chinese.
-- **New external component**: register a `Component` constructor in `bootstrap/shared`, then have each `bootstrap/<binary>.go` request only what it needs. Wiring belongs in code, not in config.
+- **New external component**: register a `Component` constructor in `bootstrap/shared`, then have each `bootstrap/<binary>/` package request only what it needs. Wiring belongs in code, not in config.
 - **New config field**: add it to `internal/conf/<binary>.go` and `etc/<binary>.toml.tpl`, with defaults in the `Init()` method; tag must-have fields with `validate:"required"` (checked after decode by `shared.LoadTOML`, format in `internal/conf/shared/validate.go`) and mark sections a binary may leave unconfigured with `validate:"omitempty"`; use a goose migration under `migration/db/postgres18` for schema changes.
-- **New artifact kind**: add the Kind and payload in `domain/artifact/entity` → add the pipeline in `application/worker/artifact/<kind>` → register it in `interfaces/entrypoint/worker` → list it in `buildinTaskTypes` in `bootstrap/worker.go`.
+- **New artifact kind**: add the Kind and payload in `domain/artifact/entity` → add the pipeline in `application/worker/artifact/<kind>` → register it in `interfaces/entrypoint/worker/artifact` → add it to `ArtifactTaskTypes` in `application/shared/contract`.
 - **StoreKey → URL stays in application**: handlers that need a public URL construct `storekey.Resolver` internally via `storekey.New(objectStore)` (do not inject the resolver from API). Prefer returning an app view DTO that already includes the URL (`NotebookOwner.AvatarURL`, `ArtifactView.ContentUrl`, style-preview `PreviewUrl`, etc.); `schema` only maps that view into the HTTP response.
 - **Creator vs owner naming**: audit/creator fields are `CreatorId` / DB `creator_id` (sources, artifacts). Notebook/chat ownership stays `OwnerId` / `owner_id`. Do not revive `CreatedBy` or map artifact/source creator columns as `user_id` / `owner_id` in Go models.
 - **Actor vs subject userId**: the current login operator (actor) lives only in `ctx` (`pkgcontext.GetUserId`). HTTP application handlers read it themselves — do **not** put the actor on `Command`/`Query` fields, and do **not** have the API layer extract `GetUserId` just to pass it into the handler. Explicit `userId` / `OwnerId` / `CreatorId` parameters mean the **subject** (path/body target, or a domain identity argument such as `AccessService.Resolve(ctx, notebookId, userId)`); application takes the actor from ctx and passes it down. Domain and repository never call `GetUserId`. Non-HTTP entrypoints (MQ / worker / initjob) carry identity in the payload; `WithUserId` on ctx is for logging/trace only, not a substitute for explicit business params.

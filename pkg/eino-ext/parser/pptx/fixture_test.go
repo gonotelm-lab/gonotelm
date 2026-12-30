@@ -64,7 +64,7 @@ func presentationXML(n int) string {
 func presentationRelsXML(n int) string {
 	var b strings.Builder
 	b.WriteString(`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		fmt.Fprintf(&b, `<Relationship Id="rId%d" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide%d.xml"/>`, 2+i, i+1)
 	}
 	b.WriteString(`</Relationships>`)

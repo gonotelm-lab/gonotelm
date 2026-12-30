@@ -17,11 +17,11 @@ import (
 
 	"github.com/gonotelm-lab/gonotelm/internal/application/worker/artifact/types"
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	artifactentity "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
 	workerentity "github.com/gonotelm-lab/gonotelm/internal/domain/worker/entity"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/text2audio"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgaudio "github.com/gonotelm-lab/gonotelm/pkg/audio/wav"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
@@ -72,8 +72,8 @@ type audioTurnPart struct {
 // audioStep 负责播客音频合成：逐轮 TTS、上传 OSS、拼接成完整 WAV、断点续跑与陈旧音频清理。
 type audioStep struct {
 	text2audio     *text2audio.Text2AudioGateway
-	objectStore    adapter.ObjectStore
-	keyFactory     adapter.StoreKeyFactory
+	objectStore    port.ObjectStore
+	keyFactory     port.StoreKeyFactory
 	checkpoints    *types.CheckpointStore
 	downloadClient *http.Client
 

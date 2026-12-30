@@ -7,13 +7,13 @@ import (
 	"net"
 
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
 	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
 	identityservice "github.com/gonotelm-lab/gonotelm/internal/domain/identity/service"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
 	devident "github.com/gonotelm-lab/gonotelm/internal/interfaces/grpc/notelm/dev/identity"
 	devstudiotask "github.com/gonotelm-lab/gonotelm/internal/interfaces/grpc/notelm/dev/studiotask"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	grpcmw "github.com/gonotelm-lab/gonotelm/pkg/grpc/middleware"
 
 	identityv1 "github.com/gonotelm-lab/apis-go-client/apps/notelm/dev/identity/v1"
@@ -31,7 +31,7 @@ type Server struct {
 type Deps struct {
 	UserService  *identityservice.UserService
 	UserRepo     identrepo.UserRepository
-	ObjectStore  adapter.ObjectPublicURLer
+	ObjectStore  port.ObjectPublicURLer
 	ArtifactRepo artifactrepo.Repository
 	FlowClient   flow.TaskClient
 }

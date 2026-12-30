@@ -41,7 +41,7 @@ func NewListDirTool(sb sandboxentity.Sandbox) *ListDirTool {
 var _ tool.InvokableTool = &ListDirTool{}
 
 type ListDirToolInput struct {
-	Path string `json:"path" jsonschema:"title=directory path in sandbox,description=The absolute path of the directory to list"`
+	Path string `json:"path" jsonschema_description:"The absolute path of the directory to list"`
 }
 
 func (t *ListDirTool) Info(ctx context.Context) (*schema.ToolInfo, error) {

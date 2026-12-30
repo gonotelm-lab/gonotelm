@@ -6,21 +6,21 @@ import (
 	"time"
 
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/cleanup"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
 	notebookentity "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/entity"
 	notebookerrors "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/errors"
 	notebookrepo "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/repository"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
 // CoverUploadPresignHandler 下发封面上传 URL；pending key 已存在时幂等复用。
 type CoverUploadPresignHandler struct {
 	*baseHandler
-	keyFactory   adapter.StoreKeyFactory
-	distLock     adapter.DistributedLock
+	keyFactory   port.StoreKeyFactory
+	distLock     port.DistributedLock
 	cleaner      *cleanup.Cleaner
 	cleanupDelay time.Duration
 }
@@ -29,9 +29,9 @@ func NewCoverUploadPresignHandler(
 	notebookRepo notebookrepo.Repository,
 	notebookAccessService *notebookservice.AccessService,
 	userRepo identrepo.UserRepository,
-	objectStore adapter.ObjectStore,
-	keyFactory adapter.StoreKeyFactory,
-	distLock adapter.DistributedLock,
+	objectStore port.ObjectStore,
+	keyFactory port.StoreKeyFactory,
+	distLock port.DistributedLock,
 	cleaner *cleanup.Cleaner,
 ) *CoverUploadPresignHandler {
 	h := &CoverUploadPresignHandler{
@@ -63,7 +63,7 @@ func (m *CoverUploadPresignHandleCommand) validate() error {
 
 type CoverUploadPresignHandleResult struct {
 	StoreKey string
-	Presign  *adapter.PresignUploadResult
+	Presign  *port.PresignUploadResult
 }
 
 func (h *CoverUploadPresignHandler) Handle(
@@ -114,7 +114,7 @@ func (h *CoverUploadPresignHandler) presign(
 	}
 
 	// 申请上传链接
-	presign, err := h.objectStore.PresignUpload(ctx, key, &adapter.UploadOptions{
+	presign, err := h.objectStore.PresignUpload(ctx, key, &port.UploadOptions{
 		ContentType:   cmd.ContentType,
 		ContentLength: cmd.Size,
 	})

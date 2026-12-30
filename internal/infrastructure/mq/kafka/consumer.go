@@ -110,8 +110,7 @@ func (c *Consumer) Subscribe(ctx context.Context, topic string, handler mq.Messa
 					return
 				}
 
-				var kafkaErr kafka.Error
-				if stderr.As(err, &kafkaErr) {
+				if kafkaErr, ok := stderr.AsType[kafka.Error](err); ok {
 					if !kafkaErr.Temporary() {
 						slog.ErrorContext(ctx, "kafka fetch got non-temporary kafka error", slog.Any("err", err))
 						return

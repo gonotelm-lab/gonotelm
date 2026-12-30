@@ -8,8 +8,8 @@ import (
 	artifactentity "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
 )
 
-func buildWorkerInput(artifact *artifactentity.Artifact, payload json.RawMessage) contract.WorkerInput {
-	return contract.WorkerInput{
+func buildArtifactWorkerInput(artifact *artifactentity.Artifact, payload json.RawMessage) contract.ArtifactWorkerInput {
+	return contract.ArtifactWorkerInput{
 		ArtifactId: artifact.Id.String(),
 		NotebookId: artifact.NotebookId.String(),
 		UserId:     artifact.CreatorId.String(),

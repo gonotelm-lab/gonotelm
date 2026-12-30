@@ -5,19 +5,19 @@ import (
 
 	chatapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/chat"
 	chatsuggest "github.com/gonotelm-lab/gonotelm/internal/application/notelm/chat/suggestion"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	chatrepo "github.com/gonotelm-lab/gonotelm/internal/domain/chat/repository"
 	notebookrepo "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/repository"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
 	sourcerepo "github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
 	llmchat "github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/chat"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 )
 
 // Deps 会话接口所需依赖，由外层 notelm.ServerDeps 裁剪后传入
 type Deps struct {
 	WaitGroup              *sync.WaitGroup
-	DistLock               adapter.DistributedLock
+	DistLock               port.DistributedLock
 	NotebookRepo           notebookrepo.Repository
 	NotebookAccessService  *notebookservice.AccessService
 	ChatRepo               chatrepo.ChatRepository
@@ -26,7 +26,7 @@ type Deps struct {
 	ChatStreamTaskRepo     chatrepo.StreamTaskRepository
 	ChatSuggestionRepo     chatrepo.SuggestionRepository
 	SourceRepo             sourcerepo.Repository
-	ObjectStore            adapter.ObjectStore
+	ObjectStore            port.ObjectStore
 	SourceDocRepo          sourcerepo.SourceDocRepository
 	LLMGateway             *llmchat.Gateway
 	EventBus               eventbus.Publisher

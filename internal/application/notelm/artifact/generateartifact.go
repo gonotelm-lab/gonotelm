@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"sync"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
+	"github.com/gonotelm-lab/gonotelm/internal/application/shared/contract"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	artifactentity "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
@@ -15,6 +15,7 @@ import (
 	sourcerepo "github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	pkgstring "github.com/gonotelm-lab/gonotelm/pkg/string"
@@ -52,7 +53,7 @@ type GenerateArtifactHandler struct {
 	flow                  flow.TaskClient
 	poller                Poller
 	eventBus              eventbus.Publisher
-	titleMaker            adapter.TitleMaker
+	titleMaker            port.TitleMaker
 }
 
 func NewGenerateArtifactHandler(
@@ -65,7 +66,7 @@ func NewGenerateArtifactHandler(
 	flowc flow.TaskClient,
 	poller Poller,
 	eventBus eventbus.Publisher,
-	titleMaker adapter.TitleMaker,
+	titleMaker port.TitleMaker,
 ) *GenerateArtifactHandler {
 	return &GenerateArtifactHandler{
 		notebookAccessService: notebookAccessService,
@@ -88,10 +89,10 @@ func (h *GenerateArtifactHandler) Handle(ctx context.Context, cmd *GenerateReque
 	if err != nil {
 		return nil, errors.WithMessagef(err, "get notebook failed, notebook_id=%s", cmd.NotebookId)
 	}
-	if err := access.CanViewReturnErr(); err != nil {
+	if err := access.CanView(); err != nil {
 		return nil, err
 	}
-	if !access.CanManageContent() {
+	if !access.ContentManagable() {
 		return nil, errors.ErrPermission.Msgf("notebook write denied, notebook_id=%s", cmd.NotebookId)
 	}
 
@@ -252,10 +253,6 @@ func (r *GenerateRequest) buildPayload() (artifactentity.Payload, error) {
 	return nil, errors.ErrParams.Msgf("unsupported artifact kind: %s", r.Kind)
 }
 
-func taskTypeFor(kind artifactentity.Kind) string {
-	return "artifact." + kind.String()
-}
-
 func (h *GenerateArtifactHandler) beginArtifactTask(
 	ctx context.Context,
 	cmd *GenerateRequest,
@@ -282,13 +279,13 @@ func (h *GenerateArtifactHandler) beginArtifactTask(
 		return nil, errors.Wrapf(errors.ErrSerde, "marshal generate payload err=%v", err)
 	}
 
-	workerInput := buildWorkerInput(artifact, payloadBytes)
+	workerInput := buildArtifactWorkerInput(artifact, payloadBytes)
 	workerInputBytes, err := sonic.Marshal(workerInput)
 	if err != nil {
 		return nil, errors.Wrapf(errors.ErrSerde, "marshal worker input err=%v", err)
 	}
 
-	flowTaskId, err := h.flow.Submit(ctx, taskTypeFor(cmd.Kind), workerInputBytes)
+	flowTaskId, err := h.flow.Submit(ctx, contract.ArtifactTaskType(cmd.Kind), workerInputBytes)
 	if err != nil {
 		return nil, errors.WithMessage(err, "submit artifact task to flow failed")
 	}

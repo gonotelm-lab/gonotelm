@@ -15,8 +15,8 @@ import (
 type accessKind int
 
 const (
-	accessView accessKind = iota
-	accessManage
+	accessView   accessKind = iota // 只读
+	accessManage                   // 可写
 )
 
 type baseHandler struct {
@@ -65,7 +65,7 @@ func (h *baseHandler) resolveAccess(
 		return nil, errors.WithMessagef(err, "resolve notebook access failed, source_id=%s", sourceId)
 	}
 
-	if err := access.CanViewReturnErr(); err != nil {
+	if err := access.CanView(); err != nil {
 		return nil, err
 	}
 
@@ -73,7 +73,7 @@ func (h *baseHandler) resolveAccess(
 	case accessView:
 		return source, nil
 	case accessManage:
-		if !access.CanManageContent() {
+		if !access.ContentManagable() {
 			return nil, errors.ErrPermission.Msgf("source write denied, source_id=%s", sourceId)
 		}
 		return source, nil

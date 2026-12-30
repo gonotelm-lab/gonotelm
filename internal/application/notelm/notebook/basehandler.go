@@ -6,13 +6,13 @@ import (
 	"log/slog"
 
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/storekey"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	idententity "github.com/gonotelm-lab/gonotelm/internal/domain/identity/entity"
 	identrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
 	notebookentity "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/entity"
 	notebookrepo "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/repository"
 	notebookservice "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/service"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgcontext "github.com/gonotelm-lab/gonotelm/pkg/context"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 	pkgslices "github.com/gonotelm-lab/gonotelm/pkg/slices"
@@ -31,14 +31,14 @@ type baseHandler struct {
 	notebookAccessService *notebookservice.AccessService
 	userRepo              identrepo.UserRepository
 	storeKeyResolver      *storekey.Resolver
-	objectStore           adapter.ObjectStore
+	objectStore           port.ObjectStore
 }
 
 func newBaseHandler(
 	notebookRepo notebookrepo.Repository,
 	notebookAccessService *notebookservice.AccessService,
 	userRepo identrepo.UserRepository,
-	objectPublicUrler adapter.ObjectPublicURLer,
+	objectPublicUrler port.ObjectPublicURLer,
 ) *baseHandler {
 	return &baseHandler{
 		notebookRepo:          notebookRepo,
@@ -48,7 +48,7 @@ func newBaseHandler(
 	}
 }
 
-func (h *baseHandler) withObjectStore(s adapter.ObjectStore) *baseHandler {
+func (h *baseHandler) withObjectStore(s port.ObjectStore) *baseHandler {
 	h.objectStore = s
 	return h
 }
@@ -84,7 +84,7 @@ func (h *baseHandler) resolveAccess(
 	}
 
 	// 无任何角色时返回 404，避免泄露私有 notebook 是否存在
-	if err := access.CanViewReturnErr(); err != nil {
+	if err := access.CanView(); err != nil {
 		return nil, err
 	}
 
@@ -92,12 +92,12 @@ func (h *baseHandler) resolveAccess(
 	case accessView:
 		return access, nil
 	case accessManageNotebook:
-		if !access.CanManageNotebook() {
+		if !access.NotebookManagable() {
 			return nil, errors.ErrPermission.Msgf("notebook owner required, notebook_id=%s", notebookId)
 		}
 		return access, nil
 	case accessManageSharing:
-		if !access.CanManageSharing() {
+		if !access.SharingManagable() {
 			return nil, errors.ErrPermission.Msgf("notebook sharing owner required, notebook_id=%s", notebookId)
 		}
 		return access, nil

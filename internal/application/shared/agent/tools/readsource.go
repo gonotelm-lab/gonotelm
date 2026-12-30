@@ -46,7 +46,7 @@ func NewReadSourceTool(
 var _ tool.InvokableTool = &ReadSourceTool{}
 
 type ReadSourceToolInput struct {
-	SourceId  string `json:"source_id"            jsonschema:"title=source unique identifier(32 characters uuid format),description=The input source id to read from"`
+	SourceId  string `json:"source_id"            jsonschema_description:"The input source id to read from"`
 	StartLine int    `json:"start_line,omitempty" jsonschema_description:"1-based start line number. If omitted or 0, reading starts from line 1."`
 	LineCount int    `json:"line_count,omitempty" jsonschema_description:"Maximum number of lines to read from start_line. If omitted or 0, reads to the end."`
 }

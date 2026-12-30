@@ -378,7 +378,7 @@ func videoObjectPath(notebookId, artifactId valobj.Id) string {
 const checkMP4ValidToolName = "CheckMP4"
 
 type checkMP4ToolInput struct {
-	Filename string `json:"filename" jsonschema_description:"title=target file path,description=The target MP4 file path"`
+	Filename string `json:"filename" jsonschema_description:"The target MP4 file path"`
 }
 
 func (s *hyperframesStep) getCheckMP4ValidTool(sandbox sandboxent.Sandbox) (einotool.InvokableTool, error) {

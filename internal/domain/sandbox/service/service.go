@@ -6,10 +6,10 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/sandbox/entity"
 	sandboxerrors "github.com/gonotelm-lab/gonotelm/internal/domain/sandbox/errors"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/sandbox/repository"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	pkgerr "github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
@@ -29,10 +29,10 @@ func sandboxLockKey(key entity.SandboxKey) string {
 type Service struct {
 	repo repository.Repository
 	mgr  repository.Manager
-	lock adapter.DistributedLock
+	lock port.DistributedLock
 }
 
-func New(repo repository.Repository, mgr repository.Manager, lock adapter.DistributedLock) *Service {
+func New(repo repository.Repository, mgr repository.Manager, lock port.DistributedLock) *Service {
 	return &Service{
 		repo: repo,
 		mgr:  mgr,

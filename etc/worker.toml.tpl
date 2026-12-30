@@ -272,3 +272,15 @@ agentVerbose    = ${GONOTELM_WORKER_AGENT_VERBOSE:-false}
 name = "worker"
 endpoint = "${OTEL_TRACE_ENDPOINT:-127.0.0.1:4317}"
 exporter = "grpc"
+
+[sourceSearch.fastResearch]
+maxRound = ${GONOTELM_SOURCE_SEARCH_FAST_RESEARCH_MAX_ROUND:-20}
+modelProvider = "${GONOTELM_SOURCE_SEARCH_FAST_RESEARCH_PROVIDER:-deepseek}"
+model = "${GONOTELM_SOURCE_SEARCH_FAST_RESEARCH_MODEL:-deepseek-flash}"
+
+[webSearch]
+type = "tavily"
+
+[webSearch.tavily]
+host = "${GONOTELM_WORKER_WEBSEARCH_TAVILY_HOST:-https://api.tavily.com}"
+apiKey = "${GONOTELM_WORKER_WEBSEARCH_TAVILY_API_KEY:-}"

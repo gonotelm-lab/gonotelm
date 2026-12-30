@@ -5,20 +5,20 @@ package dep
 
 import (
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/database"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 
 	redisv9 "github.com/redis/go-redis/v9"
 )
 
-// Infra is wired once in internal/bootstrap/initjob.go. Add a field here when a
+// Infra is wired once in internal/bootstrap/initjob/initjob.go. Add a field here when a
 // task needs more infrastructure.
 type Infra struct {
 	Database    *database.Dao
 	Redis       redisv9.UniversalClient
-	ObjectStore adapter.ObjectStore
-	KeyFactory  adapter.StoreKeyFactory
+	ObjectStore port.ObjectStore
+	KeyFactory  port.StoreKeyFactory
 	Cfg         *conf.InitJobConfig
 }
 

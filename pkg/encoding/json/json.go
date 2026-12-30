@@ -117,7 +117,7 @@ func fixUnescapedQuotes(data []byte) []byte {
 
 	state := stateNormal
 
-	for i := 0; i < len(data); i++ {
+	for i := range data {
 		ch := data[i]
 
 		switch state {
@@ -208,8 +208,7 @@ func allowedJSONFields(v any) (map[string]struct{}, bool) {
 }
 
 func collectAllowedFields(t reflect.Type, allowed map[string]struct{}) {
-	for i := 0; i < t.NumField(); i++ {
-		field := t.Field(i)
+	for field := range t.Fields() {
 
 		if field.PkgPath != "" && !field.Anonymous {
 			// unexported non-anonymous field

@@ -122,7 +122,7 @@ type Request struct {
 
 type Response struct {
 	Results []Result       `json:"results,omitempty"`
-	Usage   Usage          `json:"usage,omitempty"`
+	Usage   Usage          `json:"usage"`
 	Extra   map[string]any `json:"extra,omitempty"`
 }
 

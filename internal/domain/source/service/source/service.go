@@ -3,17 +3,17 @@ package source
 import (
 	"context"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/source/entity"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/batch"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
 type Service struct {
-	objectStore adapter.ObjectStore
+	objectStore port.ObjectStore
 }
 
-func New(objectStore adapter.ObjectStore) Service {
+func New(objectStore port.ObjectStore) Service {
 	return Service{
 		objectStore: objectStore,
 	}

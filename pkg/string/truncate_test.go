@@ -168,7 +168,6 @@ func TestTruncateRune(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		tt := tt
 		t.Run(tt.name, func(t *testing.T) {
 			got := TruncateRune(tt.input, tt.maxRuneCount)
 			if got != tt.want {
@@ -210,7 +209,6 @@ func TestTruncateHeadTail(t *testing.T) {
 	}
 
 	for _, tt := range tests {
-		tt := tt
 		t.Run(tt.name, func(t *testing.T) {
 			got := TruncateHeadTail(tt.input, tt.head, tt.tail)
 			if got != tt.want {

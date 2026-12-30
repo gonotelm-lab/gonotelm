@@ -76,7 +76,7 @@ func (h *UpsertNotebookMemberHandler) upsertMember(
 		return nil, notebookerrors.ErrShareUserBanned
 	}
 
-	if !access.CanAcceptAsMember(user.Id) {
+	if !access.Memberizable(user.Id) {
 		return nil, notebookerrors.ErrCannotShareWithOwner
 	}
 

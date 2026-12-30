@@ -10,7 +10,6 @@ import (
 	chatsuggest "github.com/gonotelm-lab/gonotelm/internal/application/notelm/chat/suggestion"
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/cleanup"
 	"github.com/gonotelm-lab/gonotelm/internal/conf"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
 	chatrepo "github.com/gonotelm-lab/gonotelm/internal/domain/chat/repository"
 	favouriterepo "github.com/gonotelm-lab/gonotelm/internal/domain/favourite/repository"
@@ -22,6 +21,7 @@ import (
 	pinrepo "github.com/gonotelm-lab/gonotelm/internal/domain/pin/repository"
 	pinservice "github.com/gonotelm-lab/gonotelm/internal/domain/pin/service"
 	sourcerepo "github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
+	sourcesearchrepo "github.com/gonotelm-lab/gonotelm/internal/domain/sourcesearch/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/flow"
 	llmchat "github.com/gonotelm-lab/gonotelm/internal/infrastructure/llm/chat"
@@ -31,9 +31,11 @@ import (
 	notebookapi "github.com/gonotelm-lab/gonotelm/internal/interfaces/api/notelm/notebook"
 	"github.com/gonotelm-lab/gonotelm/internal/interfaces/api/notelm/schema"
 	sourceapi "github.com/gonotelm-lab/gonotelm/internal/interfaces/api/notelm/source"
+	sourcesearchapi "github.com/gonotelm-lab/gonotelm/internal/interfaces/api/notelm/sourcesearch"
 	studioapi "github.com/gonotelm-lab/gonotelm/internal/interfaces/api/notelm/studio"
 	userapi "github.com/gonotelm-lab/gonotelm/internal/interfaces/api/notelm/user"
 	"github.com/gonotelm-lab/gonotelm/internal/interfaces/api/notelm/webhook"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/http"
 	"github.com/gonotelm-lab/gonotelm/pkg/http/middleware"
 )
@@ -51,8 +53,8 @@ type ServerDeps struct {
 	FavouriteService       *favouriteservice.Service
 	NotebookAccessService  *notebookservice.AccessService
 	SourceRepo             sourcerepo.Repository
-	ObjectStore            adapter.ObjectStore
-	KeyFactory             adapter.StoreKeyFactory
+	ObjectStore            port.ObjectStore
+	KeyFactory             port.StoreKeyFactory
 	SourceDocRepo          sourcerepo.SourceDocRepository
 	ArtifactRepo           artifactrepo.Repository
 	StylePreviewRepo       artifactrepo.StylePreviewRepository
@@ -65,18 +67,20 @@ type ServerDeps struct {
 	OAuthStateRepo         identrepo.OAuthStateRepository
 	UserRepo               identrepo.UserRepository
 	UserSessionRepo        identrepo.UserSessionRepository
-	UserService            *identityservice.UserService
-	SignupService          *identityservice.SignupService
-	PasswordResetService   *identityservice.PasswordResetService
-	VerifyMailer           identrepo.EmailVerificationMailer
-	ResetMailer            identrepo.PasswordResetMailer
+	SourceSearchRepo       sourcesearchrepo.Repository
+
+	UserService          *identityservice.UserService
+	SignupService        *identityservice.SignupService
+	PasswordResetService *identityservice.PasswordResetService
+	VerifyMailer         identrepo.EmailVerificationMailer
+	ResetMailer          identrepo.PasswordResetMailer
 
 	ChatSuggestService        *chatsuggest.Service
 	EventBus                  eventbus.Publisher
 	WaitGroup                 *sync.WaitGroup
 	LLMGateway                *llmchat.Gateway
-	DistLock                  adapter.DistributedLock
-	Summarizer                adapter.Summarizer
+	DistLock                  port.DistributedLock
+	Summarizer                port.Summarizer
 	NotebookAIDescriptionRepo notebookrepo.AIDescriptionRepository
 
 	FlowClient flow.TaskClient
@@ -84,22 +88,22 @@ type ServerDeps struct {
 
 	Cleaner *cleanup.Cleaner
 
-	TitleMaker adapter.TitleMaker
+	TitleMaker port.TitleMaker
 }
 
 // Server HTTP 服务本体：只持有各功能域子 Server
 type Server struct {
 	h *server.Hertz
 
-	auth      *authapi.Server
-	notebook  *notebookapi.Server
-	source    *sourceapi.Server
-	chat      *chatapi.Server
-	studio    *studioapi.Server
-	user      *userapi.Server
-	favourite *favouriteapi.Server
-
-	webhook *webhook.Server
+	authServer         *authapi.Server
+	notebookServer     *notebookapi.Server
+	sourceServer       *sourceapi.Server
+	chatServer         *chatapi.Server
+	studioServer       *studioapi.Server
+	userServer         *userapi.Server
+	favouriteServer    *favouriteapi.Server
+	webhookServer      *webhook.Server
+	sourceSearchServer *sourcesearchapi.Server
 }
 
 func NewServer(
@@ -125,7 +129,7 @@ func NewServer(
 	s := &Server{
 		h: hz,
 
-		auth: authapi.NewServer(authapi.Deps{
+		authServer: authapi.NewServer(authapi.Deps{
 			ProviderRegistry:        deps.ProviderRegistry,
 			OAuthStateRepo:          deps.OAuthStateRepo,
 			UserService:             deps.UserService,
@@ -136,7 +140,7 @@ func NewServer(
 			PasswordResetMailer:     deps.ResetMailer,
 		}),
 
-		notebook: notebookapi.NewServer(notebookapi.Deps{
+		notebookServer: notebookapi.NewServer(notebookapi.Deps{
 			NotebookRepo:          deps.NotebookRepo,
 			MemberRepo:            deps.NotebookMemberRepo,
 			PinRepo:               deps.PinRepo,
@@ -154,7 +158,7 @@ func NewServer(
 			KeyFactory:            deps.KeyFactory,
 		}),
 
-		source: sourceapi.NewServer(sourceapi.Deps{
+		sourceServer: sourceapi.NewServer(sourceapi.Deps{
 			SourceRepo:            deps.SourceRepo,
 			NotebookAccessService: deps.NotebookAccessService,
 			ObjectStore:           deps.ObjectStore,
@@ -164,7 +168,7 @@ func NewServer(
 			Cleaner:               deps.Cleaner,
 		}),
 
-		chat: chatapi.NewServer(chatapi.Deps{
+		chatServer: chatapi.NewServer(chatapi.Deps{
 			WaitGroup:              deps.WaitGroup,
 			DistLock:               deps.DistLock,
 			NotebookRepo:           deps.NotebookRepo,
@@ -182,7 +186,7 @@ func NewServer(
 			ChatSuggestService:     deps.ChatSuggestService,
 		}),
 
-		studio: studioapi.NewServer(studioapi.Deps{
+		studioServer: studioapi.NewServer(studioapi.Deps{
 			WaitGroup:             deps.WaitGroup,
 			ArtifactRepo:          deps.ArtifactRepo,
 			StylePreviewRepo:      deps.StylePreviewRepo,
@@ -200,14 +204,14 @@ func NewServer(
 			Cleaner:               deps.Cleaner,
 		}),
 
-		user: userapi.NewServer(userapi.Deps{
+		userServer: userapi.NewServer(userapi.Deps{
 			UserRepo:    deps.UserRepo,
 			UserService: deps.UserService,
 			ObjectStore: deps.ObjectStore,
 			KeyFactory:  deps.KeyFactory,
 		}),
 
-		favourite: favouriteapi.NewServer(favouriteapi.Deps{
+		favouriteServer: favouriteapi.NewServer(favouriteapi.Deps{
 			FavouriteRepo:         deps.FavouriteRepo,
 			FavouriteNotebookRepo: deps.FavouriteNotebookRepo,
 			FavouriteService:      deps.FavouriteService,
@@ -217,9 +221,15 @@ func NewServer(
 			ObjectStore:           deps.ObjectStore,
 			DistLock:              deps.DistLock,
 		}),
+
+		sourceSearchServer: sourcesearchapi.NewServer(sourcesearchapi.Deps{
+			SourceSearchRepo:      deps.SourceSearchRepo,
+			NotebookAccessService: deps.NotebookAccessService,
+			FlowClient:            deps.FlowClient,
+		}),
 	}
 
-	s.webhook = webhook.NewServer(deps.Cleaner)
+	s.webhookServer = webhook.NewServer(deps.Cleaner)
 
 	s.registerRoutes()
 
@@ -227,22 +237,23 @@ func NewServer(
 }
 
 func (s *Server) registerRoutes() {
-	s.webhook.RegisterRoutes(s.h)
+	s.webhookServer.RegisterRoutes(s.h)
 
 	v1Group := s.h.Group("/api/v1", s.csrfMiddleware())
 	{
-		v1AuthedGroup := v1Group.Group("/", s.auth.Authenticate())
+		v1AuthedGroup := v1Group.Group("/", s.authServer.Authenticate())
 		{
-			s.notebook.RegisterRoutes(v1AuthedGroup)
-			s.source.RegisterRoutes(v1AuthedGroup)
-			s.chat.RegisterRoutes(v1AuthedGroup)
-			s.studio.RegisterRoutes(v1AuthedGroup)
-			s.user.RegisterRoutes(v1AuthedGroup)
-			s.favourite.RegisterRoutes(v1AuthedGroup)
-			s.auth.RegisterAuthedRoutes(v1AuthedGroup)
+			s.notebookServer.RegisterRoutes(v1AuthedGroup)
+			s.sourceServer.RegisterRoutes(v1AuthedGroup)
+			s.chatServer.RegisterRoutes(v1AuthedGroup)
+			s.studioServer.RegisterRoutes(v1AuthedGroup)
+			s.userServer.RegisterRoutes(v1AuthedGroup)
+			s.favouriteServer.RegisterRoutes(v1AuthedGroup)
+			s.authServer.RegisterAuthedRoutes(v1AuthedGroup)
+			s.sourceSearchServer.RegisterRoutes(v1AuthedGroup)
 		}
 
-		s.auth.RegisterPublicRoutes(v1Group)
+		s.authServer.RegisterPublicRoutes(v1Group)
 	}
 }
 

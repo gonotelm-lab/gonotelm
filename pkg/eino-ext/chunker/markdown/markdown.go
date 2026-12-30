@@ -40,10 +40,7 @@ func NewSplitter(_ context.Context, config *Config) (document.Transformer, error
 		idGen = defaultIDGenerator
 	}
 
-	overlap := config.Overlap
-	if overlap < 0 {
-		overlap = 0
-	}
+	overlap := max(config.Overlap, 0)
 	if overlap >= config.ChunkSize {
 		return nil, fmt.Errorf("overlap must be less than chunk size")
 	}
@@ -87,9 +84,7 @@ func (c *markdownChunker) Transform(
 			}
 
 			meta := deepCopyMap(doc.MetaData)
-			for k, v := range draft.meta {
-				meta[k] = v
-			}
+			maps.Copy(meta, draft.meta)
 
 			ret = append(ret, &schema.Document{
 				ID:       c.idGenerator(ctx, doc.ID, i),

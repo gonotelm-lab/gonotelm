@@ -156,8 +156,7 @@ func formatAddress(name, addr string) string {
 // classify marks SDK errors transient or permanent, pkg/httpclient already retried 5xx / 429 / 408
 // errors reaching here are past retries, only deadline and network errors stay transient
 func classify(err error) error {
-	var rateLimit *resend.RateLimitError
-	if stderr.As(err, &rateLimit) {
+	if rateLimit, ok := stderr.AsType[*resend.RateLimitError](err); ok {
 		return &mail.RateLimitError{
 			Message:    rateLimit.Message,
 			RetryAfter: parseRetryAfter(rateLimit.RetryAfter),
@@ -171,8 +170,7 @@ func classify(err error) error {
 		return mail.Transient(err)
 	}
 
-	var netErr net.Error
-	if stderr.As(err, &netErr) {
+	if _, ok := stderr.AsType[net.Error](err); ok {
 		return mail.Transient(err)
 	}
 

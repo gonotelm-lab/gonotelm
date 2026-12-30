@@ -21,7 +21,7 @@ var (
 func BenchmarkCustomNewIDs(b *testing.B) {
 	ctx := context.Background()
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		benchSinkTID, benchSinkSID = benchCustom.NewIDs(ctx)
 	}
 }
@@ -29,14 +29,14 @@ func BenchmarkCustomNewIDs(b *testing.B) {
 func BenchmarkCustomNewIDsWithReqID(b *testing.B) {
 	ctx := pkgcontext.WithReqId(context.Background(), requestid.Gen())
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		benchSinkTID, benchSinkSID = benchCustom.NewIDs(ctx)
 	}
 }
 
 func BenchmarkCustomNewSpanID(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		benchSinkSID = benchCustom.NewSpanID(context.Background(), benchSinkTID)
 	}
 }
@@ -44,14 +44,14 @@ func BenchmarkCustomNewSpanID(b *testing.B) {
 func BenchmarkOtelNewIDs(b *testing.B) {
 	ctx := context.Background()
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		benchSinkTID, benchSinkSID = benchOtel.NewIDs(ctx)
 	}
 }
 
 func BenchmarkOtelNewSpanID(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		benchSinkSID = benchOtel.NewSpanID(context.Background(), benchSinkTID)
 	}
 }

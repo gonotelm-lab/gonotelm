@@ -4,7 +4,6 @@ import (
 	notebookapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/notebook"
 	pinapp "github.com/gonotelm-lab/gonotelm/internal/application/notelm/pin"
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/cleanup"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	favouriterepo "github.com/gonotelm-lab/gonotelm/internal/domain/favourite/repository"
 	identityrepo "github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
 	notebookrepo "github.com/gonotelm-lab/gonotelm/internal/domain/notebook/repository"
@@ -13,6 +12,7 @@ import (
 	pinservice "github.com/gonotelm-lab/gonotelm/internal/domain/pin/service"
 	sourcerepo "github.com/gonotelm-lab/gonotelm/internal/domain/source/repository"
 	"github.com/gonotelm-lab/gonotelm/internal/infrastructure/eventbus"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 )
 
 type Deps struct {
@@ -24,15 +24,15 @@ type Deps struct {
 	NotebookAccessService *notebookservice.AccessService
 	SourceRepo            sourcerepo.Repository
 	EventBus              eventbus.Publisher
-	DistLock              adapter.DistributedLock
-	Summarizer            adapter.Summarizer
+	DistLock              port.DistributedLock
+	Summarizer            port.Summarizer
 	AIDescriptionRepo     notebookrepo.AIDescriptionRepository
 	Cleaner               *cleanup.Cleaner
 	UserRepo              identityrepo.UserRepository
 	// ObjectStore 仅注入 app handler；API handler 本身不解析 StoreKey。
 	// 封面 presign/confirm/delete 需要完整 ObjectStore 能力
-	ObjectStore adapter.ObjectStore
-	KeyFactory  adapter.StoreKeyFactory
+	ObjectStore port.ObjectStore
+	KeyFactory  port.StoreKeyFactory
 }
 
 type Server struct {

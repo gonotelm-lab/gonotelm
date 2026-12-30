@@ -4,10 +4,10 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/identity/entity"
 	identerr "github.com/gonotelm-lab/gonotelm/internal/domain/identity/errors"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/identity/repository"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
@@ -17,14 +17,14 @@ type SignupService struct {
 	signupRepo  repository.SignupRepository
 	userRepo    repository.UserRepository
 	userService *UserService
-	hasher      adapter.PasswordHasher
+	hasher      port.PasswordHasher
 }
 
 func NewSignupService(
 	signupRepo repository.SignupRepository,
 	userRepo repository.UserRepository,
 	userService *UserService,
-	hasher adapter.PasswordHasher,
+	hasher port.PasswordHasher,
 ) *SignupService {
 	return &SignupService{
 		signupRepo:  signupRepo,

@@ -3,9 +3,9 @@ package artifact
 import (
 	"context"
 
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/core/valobj"
 	artifactentity "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 )
 
 // ArtifactView 应用层对外的产物视图，Storage 类结果已带可访问 ContentUrl。
@@ -24,7 +24,7 @@ func extractStoreKey(result []byte) valobj.StoreKey {
 	return sr.StoreKey
 }
 
-func materializeStorageResult(ctx context.Context, storage adapter.ObjectStore, result []byte) (url string, mime string) {
+func materializeStorageResult(ctx context.Context, storage port.ObjectStore, result []byte) (url string, mime string) {
 	if storage == nil || len(result) == 0 {
 		return "", ""
 	}
@@ -41,7 +41,7 @@ func materializeStorageResult(ctx context.Context, storage adapter.ObjectStore, 
 	return url, sr.ContentType
 }
 
-func toArtifactView(ctx context.Context, storage adapter.ObjectStore, a *artifactentity.Artifact) *ArtifactView {
+func toArtifactView(ctx context.Context, storage port.ObjectStore, a *artifactentity.Artifact) *ArtifactView {
 	if a == nil {
 		return nil
 	}

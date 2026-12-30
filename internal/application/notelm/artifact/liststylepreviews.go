@@ -5,10 +5,10 @@ import (
 	"log/slog"
 
 	"github.com/gonotelm-lab/gonotelm/internal/application/shared/storekey"
-	"github.com/gonotelm-lab/gonotelm/internal/core/adapter"
 	"github.com/gonotelm-lab/gonotelm/internal/domain/artifact/entity"
 	artifacterrors "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/errors"
 	artifactrepo "github.com/gonotelm-lab/gonotelm/internal/domain/artifact/repository"
+	"github.com/gonotelm-lab/gonotelm/internal/port"
 	"github.com/gonotelm-lab/gonotelm/pkg/errors"
 )
 
@@ -35,7 +35,7 @@ type ListStylePreviewsHandler struct {
 
 func NewListStylePreviewsHandler(
 	stylePreviewRepo artifactrepo.StylePreviewRepository,
-	objectStore adapter.ObjectPublicURLer,
+	objectStore port.ObjectPublicURLer,
 ) *ListStylePreviewsHandler {
 	return &ListStylePreviewsHandler{
 		stylePreviewRepo: stylePreviewRepo,

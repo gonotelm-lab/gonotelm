@@ -99,7 +99,7 @@ func buildEnglishBenchmarkContent() string {
 	var builder strings.Builder
 	builder.Grow(256 * 1024)
 
-	for i := 0; i < 1200; i++ {
+	for i := range 1200 {
 		builder.WriteString("Rust ownership keeps memory safe without a tracing garbage collector. ")
 		builder.WriteString("Borrow checking prevents data races while still allowing zero-cost abstractions. ")
 		builder.WriteString("Traits, lifetimes, and generics make reusable APIs explicit. ")
@@ -118,7 +118,7 @@ func buildChineseBenchmarkContent() string {
 	var builder strings.Builder
 	builder.Grow(256 * 1024)
 
-	for i := 0; i < 1600; i++ {
+	for i := range 1600 {
 		builder.WriteString("Rust 的所有权系统在编译期追踪值的移动。")
 		builder.WriteString("借用检查器会限制可变引用和共享引用的共存关系。")
 		builder.WriteString("生命周期标注让引用的有效范围变得显式。")
@@ -137,7 +137,7 @@ func buildMarkdownBenchmarkContent() string {
 	var builder strings.Builder
 	builder.Grow(256 * 1024)
 
-	for i := 0; i < 420; i++ {
+	for range 420 {
 		builder.WriteString("## Rust 模块 ")
 		builder.WriteString("ownership\n\n")
 		builder.WriteString("- 所有权决定值何时被释放。\n")
@@ -155,7 +155,7 @@ func buildLongSentenceBenchmarkContent() string {
 	var builder strings.Builder
 	builder.Grow(256 * 1024)
 
-	for i := 0; i < 900; i++ {
+	for i := range 900 {
 		builder.WriteString("This intentionally long sentence talks about ownership borrowing lifetimes async scheduling pinning futures trait objects and zero cost abstractions without introducing many early separator boundaries so the splitter has to handle oversized units gracefully. ")
 		if i%3 == 0 {
 			builder.WriteString("另一个较长的中文句子用于模拟教程脚本文案中没有频繁短标点的情况从而观察完整句子约束下的分块性能。")

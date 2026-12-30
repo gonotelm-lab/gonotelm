@@ -77,10 +77,7 @@ func NewFrom(s string) (*Bitmap, error) {
 
 	// 编码布局是 [bitmap-content][uvarint(bitCount)]，count 在尾部。
 	// 反解时尝试所有可能的 varint 长度，找到满足布局的唯一合法解。
-	maxCountBytes := binary.MaxVarintLen32
-	if len(bits) < maxCountBytes {
-		maxCountBytes = len(bits)
-	}
+	maxCountBytes := min(len(bits), binary.MaxVarintLen32)
 	for countBytes := 1; countBytes <= maxCountBytes; countBytes++ {
 		start := len(bits) - countBytes
 		count, n := binary.Uvarint(bits[start:])

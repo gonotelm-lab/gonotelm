@@ -28,7 +28,7 @@ func (h *GetNotebookAccessHandler) Handle(
 	if err != nil {
 		return nil, errors.WithMessagef(err, "get notebook access failed, notebook_id=%s", notebookId)
 	}
-	if err := access.CanViewReturnErr(); err != nil {
+	if err := access.CanView(); err != nil {
 		return nil, err
 	}
 

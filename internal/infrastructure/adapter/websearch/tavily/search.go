@@ -45,7 +45,7 @@ func New(c Config) port.WebSearcher {
 
 // https://docs.tavily.com/documentation/api-reference/endpoint/search?landing=docs.tavily.com%2F
 type payload struct {
-	Query                    string   `json:"query" jsonschema:"title=search query,description=The query text to search the web for"`                                         // required
+	Query                    string   `json:"query" jsonschema_description:"The query text to search the web for"`                                                            // required
 	SearchDepth              string   `json:"search_depth,omitempty" jsonschema_description:"Optional search depth: basic, advanced, fast or ultra-fast. Defaults to basic."` // advanced | basic | fast | ultra-fast, default is basic
 	ChunksPerSource          int      `json:"chunks_per_source,omitempty" jsonschema_description:"Optional number of content chunks per source (1-3)."`                       // 1<=x<=3 default 3
 	MaxResults               int      `json:"max_results,omitempty" jsonschema_description:"Optional number of results to return (0-20, default 10)."`                        // 0<=x<=20 default 10

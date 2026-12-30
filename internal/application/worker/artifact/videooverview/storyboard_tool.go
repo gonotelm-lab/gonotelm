@@ -21,13 +21,13 @@ const (
 )
 
 type writeStoryboardInput struct {
-	Content string `json:"content" jsonschema:"title=full storyboard markdown,description=The COMPLETE storyboard document: YAML frontmatter (title only) plus contiguous '## Shot 1..N' sections. Replaces any previous draft entirely."`
+	Content string `json:"content" jsonschema_description:"The COMPLETE storyboard document: YAML frontmatter (title only) plus contiguous '## Shot 1..N' sections. Replaces any previous draft entirely."`
 }
 
 type editStoryboardInput struct {
-	OldString  string `json:"old_string"            jsonschema:"title=old_string content,description=The exact existing content to be replaced, must match the file content exactly"`
-	NewString  string `json:"new_string"            jsonschema:"title=new_string content,description=The new content to replace the old content with"`
-	ReplaceAll bool   `json:"replace_all,omitempty" jsonschema:"title=replace all,description=Replace every occurrence. Default false: the edit fails when old_string matches more than one place."`
+	OldString  string `json:"old_string"            jsonschema_description:"The exact existing content to be replaced, must match the file content exactly"`
+	NewString  string `json:"new_string"            jsonschema_description:"The new content to replace the old content with"`
+	ReplaceAll bool   `json:"replace_all,omitempty" jsonschema_description:"Replace every occurrence. Default false: the edit fails when old_string matches more than one place."`
 }
 
 type readStoryboardInput struct {

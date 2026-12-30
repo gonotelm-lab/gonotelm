@@ -45,7 +45,7 @@ func NewGrepSourceTool(
 var _ tool.InvokableTool = &GrepSourceTool{}
 
 type GrepSourceToolInput struct {
-	SourceId string `json:"source_id" jsonschema:"title=source unique identifier(32 characters uuid format),description=The input source id to read from"`
+	SourceId string `json:"source_id" jsonschema_description:"The input source id to read from"`
 	*rg.Params
 }
 

@@ -39,9 +39,9 @@ func NewEditFileTool(sb sandboxentity.Sandbox) *EditFileTool {
 var _ tool.InvokableTool = &EditFileTool{}
 
 type EditFileToolInput struct {
-	Path      string `json:"path" jsonschema:"title=file path in sandbox,description=The absolute path of the file to edit"`
-	OldString string `json:"old_string"  jsonschema:"title=old_string content,description=The exact existing content to be replaced, must match the file content exactly"`
-	NewString string `json:"new_string"  jsonschema:"title=new_string content,description=The new content to replace the old content with"`
+	Path      string `json:"path"       jsonschema_description:"The absolute path of the file to edit"`
+	OldString string `json:"old_string" jsonschema_description:"The exact existing content to be replaced, must match the file content exactly"`
+	NewString string `json:"new_string" jsonschema_description:"The new content to replace the old content with"`
 }
 
 func (t *EditFileTool) Info(ctx context.Context) (*schema.ToolInfo, error) {

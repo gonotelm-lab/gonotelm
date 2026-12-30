@@ -43,7 +43,7 @@ func NewCiteSourceDocTool(
 var _ tool.InvokableTool = &CiteSourceDocTool{}
 
 type CiteSourceDocToolInput struct {
-	SourceDocIds []string `json:"source_doc_ids" jsonschema:"title=source document unique identifiers,description=Ordered list of source document ids for the final answer. Index 1 in the answer maps to the first id, index 2 to the second, and so on. Each id must be a 'doc_id' (32-character UUID) returned by QuerySource's 'doc_id' column. A 'source_id' is NOT a valid doc_id. Call this tool only when the answer's evidence comes from QuerySource results."`
+	SourceDocIds []string `json:"source_doc_ids" jsonschema_description:"Ordered list of source document ids for the final answer. Index 1 in the answer maps to the first id, index 2 to the second, and so on. Each id must be a 'doc_id' (32-character UUID) returned by QuerySource's 'doc_id' column. A 'source_id' is NOT a valid doc_id. Call this tool only when the answer's evidence comes from QuerySource results."`
 }
 
 func (i *CiteSourceDocToolInput) Normalize() ([]valobj.Id, error) {

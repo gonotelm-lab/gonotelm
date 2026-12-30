@@ -46,9 +46,9 @@ func NewBashTool(sb sandboxentity.Sandbox, cwd string) *BashTool {
 var _ tool.InvokableTool = &BashTool{}
 
 type BashToolInput struct {
-	Command string `json:"command"            jsonschema:"title=command to execute,description=The command to execute"`
-	Dir     string `json:"dir,omitempty"      jsonschema_description:"Optional working directory to run the command in. Omit to run in the task workspace (the default)."`
-	Timeout int    `json:"timeout,omitempty"  jsonschema_description:"Optional timeout in milliseconds (max 900000)."`
+	Command string `json:"command"           jsonschema_description:"The command to execute"`
+	Dir     string `json:"dir,omitempty"     jsonschema_description:"Optional working directory to run the command in. Omit to run in the task workspace (the default)."`
+	Timeout int    `json:"timeout,omitempty" jsonschema_description:"Optional timeout in milliseconds (max 900000)."`
 }
 
 // 命令输出最大返回字符数

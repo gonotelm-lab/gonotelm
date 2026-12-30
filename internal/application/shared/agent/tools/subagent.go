@@ -127,9 +127,9 @@ func NewSubagentTool(ctx context.Context, cfg SubagentConfig) (*SubagentTool, er
 var _ tool.InvokableTool = &SubagentTool{}
 
 type SubagentToolInput struct {
-	Name   string `json:"name"   jsonschema:"title=subagent name,description=A short name the model gives to this subagent, used to identify it."`
-	Title  string `json:"title"  jsonschema:"title=subagent title,description=One sentence describing what this subagent is doing."`
-	Prompt string `json:"prompt" jsonschema:"title=task for the subagent,description=The self-contained task the subagent must execute. It cannot see this conversation so include the goal the relevant context constraints and the expected output format."`
+	Name   string `json:"name"   jsonschema_description:"A short name the model gives to this subagent, used to identify it."`
+	Title  string `json:"title"  jsonschema_description:"One sentence describing what this subagent is doing."`
+	Prompt string `json:"prompt" jsonschema_description:"The self-contained task the subagent must execute. It cannot see this conversation so include the goal the relevant context constraints and the expected output format."`
 }
 
 func (t *SubagentTool) Info(ctx context.Context) (*schema.ToolInfo, error) {

@@ -54,9 +54,9 @@ func NewQuerySourceTool(
 var _ tool.InvokableTool = &QuerySourceTool{}
 
 type QuerySourceToolInput struct {
-	SourceIds []string `json:"source_ids"      jsonschema:"title=source unique identifier(32 characters uuid format),description=The input source ids to query from."`
-	Query     string   `json:"query"           jsonschema:"description=The query to search in the source."`
-	Count     int      `json:"count,omitempty" jsonschema:"description=The number of documents to return. (defaults to 10. max is 50)"`
+	SourceIds []string `json:"source_ids"      jsonschema_description:"The input source ids to query from."`
+	Query     string   `json:"query"           jsonschema_description:"The query to search in the source."`
+	Count     int      `json:"count,omitempty" jsonschema_description:"The number of documents to return. (defaults to 10. max is 50)"`
 }
 
 func (i *QuerySourceToolInput) Normalize() ([]valobj.Id, error) {

@@ -46,7 +46,7 @@ func (w *worker) handle(ctx context.Context, in contract.SourceSearchWorkerInput
 		ctx = pkgctx.WithScene(ctx, pkgctx.FastResearchScene, in.NotebookId.String())
 		return w.handleFastResearch(ctx, in)
 	case entity.SearchKindDeepResearch:
-		ctx = pkgctx.WithScene(ctx, pkgctx.DeepResearchScene, in.NotebookId.String())
+		// ctx = pkgctx.WithScene(ctx, pkgctx.DeepResearchScene, in.NotebookId.String())
 		return shared.ParamErrorResult("stay tuned"), nil
 	default:
 		return shared.ParamErrorResult("impossible search kind here"), nil

@@ -21,7 +21,7 @@ Output selection:
 - For each item, fill:
   - url: the result URL
   - title: the result title
-  - summary: a concise one-sentence summary relevant to the user's query
+  - summary: one concise sentence describing what the user can learn from this page, NOT a summary of the page's content. Write it from the reader's perspective, e.g. "You learn how meal timing and late dinners impact weight loss."
 
 User query:
 %s
